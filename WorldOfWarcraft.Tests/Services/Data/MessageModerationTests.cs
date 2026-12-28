@@ -250,20 +250,25 @@ public sealed class MessageModerationTests : IPlatformModeratorsClient, IPlatfor
         await RefusedAsync("quelle salope", "MESSAGE_BLOCKED_WORD");
         await RefusedAsync("https://evil.example", "MESSAGE_LINK");
 
-        await PostAsync("LF guild");
-        _context.LfgAds.Single(a => a.Body == "LF guild").CreationDate = DateTime.UtcNow.AddMinutes(-10);
-        await _context.SaveChangesAsync();
-        _published.Clear();
-
-        await RefusedAsync("lf GUILD !", "MESSAGE_REPEATED");
-        await PostAsync("LF raid");
-
         async Task RefusedAsync(string body, string code)
         {
             Assert.Equal(code, (await Assert.ThrowsAsync<BadRequestException>(() => PostAsync(body))).Code);
             Assert.DoesNotContain(_context.LfgAds, a => a.Body == body);
             Assert.Empty(_published);
         }
+    }
+
+    [Fact]
+    public async Task The_same_message_can_be_posted_again_once_the_cooldown_is_over()
+    {
+        await PostAsync("LF guild");
+        Assert.Equal("COOLDOWN", (await Assert.ThrowsAsync<BadRequestException>(() => PostAsync("LF guild"))).Code);
+
+        _context.LfgAds.Single(a => a.Body == "LF guild").CreationDate = DateTime.UtcNow.AddMinutes(-3);
+        await _context.SaveChangesAsync();
+        await PostAsync("LF guild");
+
+        Assert.Equal(2, _context.LfgAds.Count(a => a.Body == "LF guild"));
     }
 
     private static Guid KeycloakOf(int player) => new(player, 0, 0, new byte[8]);
