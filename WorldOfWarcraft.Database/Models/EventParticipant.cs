@@ -12,7 +12,12 @@ public partial class EventParticipant : IKeyTable
 
     public DateTime ModificationDate { get; set; }
 
-    public int? IdStatus { get; set; }
+    public int IdStatus { get; set; }
+
+    /// <summary>
+    /// Role the character takes for this event, which may differ from its usual one.
+    /// </summary>
+    public int IdDirection { get; set; }
 
     public int IdCharacters { get; set; }
 
@@ -22,5 +27,7 @@ public partial class EventParticipant : IKeyTable
 
     public virtual Event IdEventNavigation { get; set; } = null!;
 
-    public virtual EventParticipantStatus? IdStatusNavigation { get; set; }
+    public virtual Direction IdDirectionNavigation { get; set; } = null!;
+
+    public virtual EventParticipantStatus IdStatusNavigation { get; set; } = null!;
 }

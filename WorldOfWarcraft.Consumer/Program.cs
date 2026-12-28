@@ -48,6 +48,8 @@ public class Program
                 services.AddScoped<IPlayerGuilds, PlayerGuilds>();
                 services.AddScoped<IGuildWhispers, GuildWhispers>();
                 services.AddScoped<IGuildNotifications, GuildNotifications>();
+                services.AddScoped<IEventNotifications, EventNotifications>();
+                services.AddScoped<IEventDepartures, EventDepartures>();
                 services.Scan(scan => scan
                     .FromAssembliesOf(typeof(AppSettings))
                     .AddClasses(c => c.AssignableTo<IBusService>())

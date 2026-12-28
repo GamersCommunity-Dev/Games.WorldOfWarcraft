@@ -62,6 +62,34 @@ namespace WorldOfWarcraft.Database.Migrations
                     b.ToTable("OutboxMessage", (string)null);
                 });
 
+            modelBuilder.Entity("GamersCommunity.Core.Platform.PlatformUserSnapshot", b =>
+                {
+                    b.Property<Guid>("PlatformUserPublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AvatarUrl")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Nickname")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("PlatformUserPublicId");
+
+                    b.ToTable("PlatformUserSnapshot", (string)null);
+                });
+
             modelBuilder.Entity("WorldOfWarcraft.Database.Models.Alignment", b =>
                 {
                     b.Property<int>("Id")
@@ -303,28 +331,35 @@ namespace WorldOfWarcraft.Database.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("DpsPlaces")
+                        .HasColumnType("int");
 
                     b.Property<string>("Entitled")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
-                    b.Property<bool>("EventGuild")
+                    b.Property<bool>("GuildOnly")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("IdAlignments")
+                    b.Property<int>("HealPlaces")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdGuild")
                         .HasColumnType("int");
 
                     b.Property<int?>("IdOrganizer")
                         .HasColumnType("int");
 
-                    b.Property<string>("Location")
+                    b.Property<string>("Kind")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
-                    b.Property<int?>("MinimumLevel")
+                    b.Property<int>("MinimumIlvl")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("ModificationDate")
@@ -332,24 +367,25 @@ namespace WorldOfWarcraft.Database.Migrations
                         .HasColumnType("datetime")
                         .HasDefaultValueSql("(getdate())");
 
-                    b.Property<string>("Picture")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("text")
-                        .HasDefaultValue("http://icon-icons.com/icons2/632/PNG/512/event-planner_icon-icons.com_58034.png");
-
-                    b.Property<int>("Places")
-                        .HasColumnType("int");
-
                     b.Property<Guid>("PublicId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("TankPlaces")
+                        .HasColumnType("int");
+
                     b.HasKey("Id")
                         .HasName("PK_Event");
 
-                    b.HasIndex("IdAlignments");
+                    b.HasIndex("DateHourBegin");
+
+                    b.HasIndex("IdGuild");
 
                     b.HasIndex("IdOrganizer");
 
@@ -375,10 +411,13 @@ namespace WorldOfWarcraft.Database.Migrations
                     b.Property<int>("IdCharacters")
                         .HasColumnType("int");
 
+                    b.Property<int>("IdDirection")
+                        .HasColumnType("int");
+
                     b.Property<int>("IdEvent")
                         .HasColumnType("int");
 
-                    b.Property<int?>("IdStatus")
+                    b.Property<int>("IdStatus")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("ModificationDate")
@@ -396,11 +435,14 @@ namespace WorldOfWarcraft.Database.Migrations
 
                     b.HasIndex("IdCharacters");
 
-                    b.HasIndex("IdEvent");
+                    b.HasIndex("IdDirection");
 
                     b.HasIndex("IdStatus");
 
                     b.HasIndex("PublicId")
+                        .IsUnique();
+
+                    b.HasIndex("IdEvent", "IdCharacters")
                         .IsUnique();
 
                     b.ToTable("EventParticipants");
@@ -1033,34 +1075,6 @@ namespace WorldOfWarcraft.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("LfgAd", (string)null);
-                });
-
-            modelBuilder.Entity("WorldOfWarcraft.Database.Models.PlatformUserSnapshot", b =>
-                {
-                    b.Property<Guid>("PlatformUserPublicId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("AvatarUrl")
-                        .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
-
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
-
-                    b.Property<string>("Nickname")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("datetime");
-
-                    b.HasKey("PlatformUserPublicId");
-
-                    b.ToTable("PlatformUserSnapshot", (string)null);
                 });
 
             modelBuilder.Entity("WorldOfWarcraft.Database.Models.Player", b =>
@@ -1744,17 +1758,17 @@ namespace WorldOfWarcraft.Database.Migrations
 
             modelBuilder.Entity("WorldOfWarcraft.Database.Models.Event", b =>
                 {
-                    b.HasOne("WorldOfWarcraft.Database.Models.Alignment", "IdAlignmentsNavigation")
+                    b.HasOne("WorldOfWarcraft.Database.Models.Guild", "IdGuildNavigation")
                         .WithMany("Events")
-                        .HasForeignKey("IdAlignments")
-                        .HasConstraintName("FK_Event_Alignment");
+                        .HasForeignKey("IdGuild")
+                        .HasConstraintName("FK_Event_Guild");
 
                     b.HasOne("WorldOfWarcraft.Database.Models.Character", "IdOrganizerNavigation")
                         .WithMany("Events")
                         .HasForeignKey("IdOrganizer")
                         .HasConstraintName("FK_Event_Character");
 
-                    b.Navigation("IdAlignmentsNavigation");
+                    b.Navigation("IdGuildNavigation");
 
                     b.Navigation("IdOrganizerNavigation");
                 });
@@ -1767,6 +1781,12 @@ namespace WorldOfWarcraft.Database.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_tb_wow_ge_event_participant_tb_wow_ge_personnage");
 
+                    b.HasOne("WorldOfWarcraft.Database.Models.Direction", "IdDirectionNavigation")
+                        .WithMany()
+                        .HasForeignKey("IdDirection")
+                        .IsRequired()
+                        .HasConstraintName("FK_EventParticipant_Direction");
+
                     b.HasOne("WorldOfWarcraft.Database.Models.Event", "IdEventNavigation")
                         .WithMany("EventParticipants")
                         .HasForeignKey("IdEvent")
@@ -1776,9 +1796,12 @@ namespace WorldOfWarcraft.Database.Migrations
                     b.HasOne("WorldOfWarcraft.Database.Models.EventParticipantStatus", "IdStatusNavigation")
                         .WithMany("EventParticipants")
                         .HasForeignKey("IdStatus")
+                        .IsRequired()
                         .HasConstraintName("FK_EventParticipant_Status");
 
                     b.Navigation("IdCharactersNavigation");
+
+                    b.Navigation("IdDirectionNavigation");
 
                     b.Navigation("IdEventNavigation");
 
@@ -2120,8 +2143,6 @@ namespace WorldOfWarcraft.Database.Migrations
             modelBuilder.Entity("WorldOfWarcraft.Database.Models.Alignment", b =>
                 {
                     b.Navigation("Characters");
-
-                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("WorldOfWarcraft.Database.Models.Character", b =>
@@ -2172,6 +2193,8 @@ namespace WorldOfWarcraft.Database.Migrations
 
             modelBuilder.Entity("WorldOfWarcraft.Database.Models.Guild", b =>
                 {
+                    b.Navigation("Events");
+
                     b.Navigation("GamePosts");
 
                     b.Navigation("GuildApplications");

@@ -1,0 +1,157 @@
+<section class="event-sheet gc-enter">
+    <a class="event-sheet__back" nbButton ghost size="small" status="basic" [routerLink]="eventsLink">
+        <nb-icon icon="arrow-back-outline" />
+        <span i18n="@@wow.event.back">Back to the calendar</span>
+    </a>
+
+    @if (loading()) {
+        <nb-card>
+            <nb-card-body><gc-skeleton-text [lines]="8" /></nb-card-body>
+        </nb-card>
+    } @else if (failure(); as message) {
+        <nb-card>
+            <nb-card-body>{{ message }}</nb-card-body>
+        </nb-card>
+    } @else if (event.value(); as sheet) {
+        <div class="event-sheet__layout">
+            <div class="event-sheet__main">
+                <nb-card>
+                    <nb-card-body>
+                        <p class="event-sheet__kind">
+                            <span
+                                class="event-sheet__dot"
+                                aria-hidden="true"
+                                [style.background]="sheet.summary.kind.color"
+                            ></span>
+                            {{ sheet.summary.kind.label }} · {{ sheet.summary.audienceLabel() }}
+                        </p>
+                        <h1 class="event-sheet__title gc-display">{{ sheet.summary.title }}</h1>
+                        <p class="event-sheet__when">
+                            {{ sheet.summary.begin | date: "fullDate" }},
+                            {{ sheet.summary.begin | date: "shortTime" }} – {{ sheet.summary.end | date: "shortTime" }}
+                        </p>
+                        <p class="event-sheet__meta">
+                            <span i18n="@@wow.event.organizedBy">Organized by</span>
+                            &ngsp;
+                            @if (sheet.summary.guildPublicId; as guildPublicId) {
+                                <a [routerLink]="[guildsLink, guildPublicId]">{{ sheet.summary.guildName }}</a>
+                            } @else if (sheet.summary.organizerPlayerPublicId; as playerPublicId) {
+                                <a [routerLink]="[playersLink, playerPublicId]">{{ sheet.summary.organizerPseudo }}</a>
+                            } @else {
+                                <span i18n="@@wow.event.organizerGone">a player who left</span>
+                            }
+                            @if (sheet.summary.minimumIlvl > 0) {
+                                ·
+                                <span i18n="@@wow.event.minimumIlvl">iLvl {{ sheet.summary.minimumIlvl }} minimum</span>
+                            }
+                        </p>
+                        @if (sheet.description) {
+                            <p class="event-sheet__description">{{ sheet.description }}</p>
+                        }
+                        <div class="event-sheet__actions">
+                            @if (sheet.canManage) {
+                                @if (!sheet.summary.hasStarted()) {
+                                    <a nbButton size="small" status="primary" [routerLink]="['edit']">
+                                        <nb-icon icon="edit-outline" />
+                                        <span i18n="@@wow.event.edit">Edit</span>
+                                    </a>
+                                }
+                                <button
+                                    nbButton
+                                    outline
+                                    size="small"
+                                    status="danger"
+                                    type="button"
+                                    (click)="cancelling.set(true)"
+                                >
+                                    <nb-icon icon="trash-2-outline" />
+                                    <span i18n="@@wow.event.cancelEvent">Cancel the event</span>
+                                </button>
+                            }
+                            @if (canReport()) {
+                                <button
+                                    nbButton
+                                    ghost
+                                    size="small"
+                                    status="warning"
+                                    type="button"
+                                    (click)="conduct.set('report')"
+                                >
+                                    <nb-icon icon="info-outline" />
+                                    <span i18n="@@wow.event.report">Report</span>
+                                </button>
+                            }
+                            @if (canRemove()) {
+                                <button
+                                    nbButton
+                                    ghost
+                                    size="small"
+                                    status="danger"
+                                    type="button"
+                                    (click)="conduct.set('removal')"
+                                >
+                                    <nb-icon icon="trash-2-outline" />
+                                    <span i18n="@@wow.event.remove">Delete</span>
+                                </button>
+                            }
+                        </div>
+                    </nb-card-body>
+                </nb-card>
+
+                <nb-card>
+                    <nb-card-header class="event-sheet__rosterHead">
+                        <span i18n="@@wow.event.roster">Signed up</span>
+                        <span>{{ sheet.summary.registeredCount }} / {{ sheet.summary.places }}</span>
+                    </nb-card-header>
+                    <nb-card-body><wow-event-roster [event]="sheet" /></nb-card-body>
+                </nb-card>
+            </div>
+
+            <nb-card class="event-sheet__side">
+                <nb-card-header i18n="@@wow.event.signup.title">My sign-up</nb-card-header>
+                <nb-card-body>
+                    @if (!membership.isAuthenticated()) {
+                        <div class="event-sheet__login">
+                            <p i18n="@@wow.event.signup.login">You need an account to sign up.</p>
+                            <a href="/users/login" nbButton fullWidth status="primary">
+                                <span i18n="@@wow.event.login">Log in to take part</span>
+                            </a>
+                        </div>
+                    } @else if (membership.needsSheet()) {
+                        <wow-create-sheet-wall variant="inline" [message]="sheetWallMessage" />
+                    } @else if (charactersPending()) {
+                        <gc-skeleton-text [lines]="4" />
+                    } @else {
+                        <wow-event-signup
+                            [event]="sheet"
+                            [characters]="myCharacters.hasValue() ? myCharacters.value() : []"
+                            [saving]="saving()"
+                            [errorCode]="errorCode()"
+                            (join)="onJoin($event)"
+                            (leave)="onLeave()"
+                        />
+                    }
+                </nb-card-body>
+            </nb-card>
+        </div>
+
+        <gc-decision-prompt
+            [open]="cancelling()"
+            [heading]="cancelHeading"
+            [message]="cancelMessage"
+            [primaryLabel]="cancelConfirm"
+            [secondaryLabel]="cancelKeep"
+            [busy]="saving()"
+            (primary)="onCancelEvent()"
+            (secondary)="cancelling.set(false)"
+        />
+        <gc-conduct-dialog
+            [open]="conduct() !== null"
+            [purpose]="conduct() ?? 'report'"
+            [quote]="sheet.summary.title"
+            [busy]="saving()"
+            (confirmed)="onConduct($event)"
+            (dismissed)="conduct.set(null)"
+        />
+    }
+</section>

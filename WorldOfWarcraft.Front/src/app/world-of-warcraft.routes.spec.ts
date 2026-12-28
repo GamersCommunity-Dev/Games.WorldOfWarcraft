@@ -27,4 +27,11 @@ describe("worldOfWarcraftRoutes", () => {
         expect(child("guilds/new")?.loadComponent).toBeTruthy();
         expect(paths.indexOf("guilds/new")).toBeLessThan(paths.indexOf("guilds/:publicId"));
     });
+
+    it("matches the creation of an event before the event sheets", () => {
+        const paths = children.map((entry) => entry.path);
+        expect(child("events")?.loadComponent).toBeTruthy();
+        expect(paths.indexOf("events/new")).toBeLessThan(paths.indexOf("events/:publicId"));
+        expect(child("events/:publicId/edit")?.loadComponent).toBeTruthy();
+    });
 });

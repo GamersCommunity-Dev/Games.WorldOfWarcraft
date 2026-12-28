@@ -12,6 +12,7 @@ public sealed partial class ModuleBoundaryTests
     private const string Player = "Player";
     private const string Guild = "Guild";
     private const string Ads = "Ads";
+    private const string Events = "Events";
     private const string Home = "Home";
 
     private static readonly Dictionary<string, string> TableOwners = new()
@@ -39,14 +40,17 @@ public sealed partial class ModuleBoundaryTests
         ["Rosters"] = Guild,
         ["RosterMembers"] = Guild,
         ["LfgAds"] = Ads,
+        ["Events"] = Events,
+        ["EventParticipants"] = Events,
+        ["EventParticipantStatuses"] = Events,
     };
 
     /// <summary>
-    /// Tables no module owns yet: reference data, and events, which no service uses.
+    /// Tables no module owns yet: reference data.
     /// </summary>
     private static readonly HashSet<string> SharedTables =
     [
-        "Alignments", "Classes", "Directions", "Events", "EventParticipants", "EventParticipantStatuses", "Jobs", "Races",
+        "Alignments", "Classes", "Directions", "Jobs", "Races",
         "RaceClasses", "Servers", "Specializations", "SpecializationClasses",
     ];
 
@@ -71,6 +75,11 @@ public sealed partial class ModuleBoundaryTests
         ["Services/Data/LfgAdsService.cs"] = Ads,
         ["Modules/PlayerAds.cs"] = Ads,
         ["Modules/GuildAds.cs"] = Ads,
+        ["Services/Data/EventsService.cs"] = Events,
+        ["Services/Data/EventParticipantsService.cs"] = Events,
+        ["Modules/EventDepartures.cs"] = Events,
+        ["Modules/EventViews.cs"] = Events,
+        ["Modules/EventWrites.cs"] = Events,
         ["Services/Data/HomeFeedService.cs"] = Home,
         ["Services/Infra/GameStatsProvider.cs"] = Home,
     };

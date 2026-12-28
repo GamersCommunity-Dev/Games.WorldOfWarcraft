@@ -1,0 +1,129 @@
+{
+    "wow": {
+        "event": {
+            "audience": {
+                "guild": "Guild members only",
+                "open": "Open to all"
+            },
+            "back": "Back to the calendar",
+            "calendar": {
+                "empty": "No event this month.",
+                "failed": "The events could not be loaded.",
+                "next": "Next month",
+                "previous": "Previous month",
+                "today": "Today"
+            },
+            "cancel": {
+                "confirm": "Cancel the event",
+                "heading": "Cancel this event?",
+                "keep": "Keep it",
+                "message": "It disappears from the calendar and everyone who signed up is told. This cannot be undone."
+            },
+            "cancelEvent": "Cancel the event",
+            "create": "Create an event",
+            "edit": "Edit",
+            "editor": {
+                "login": "You need an account to organize an event.",
+                "noCharacter": " An event is organized with a character. Create one on your profile first. ",
+                "title": "Change the event"
+            },
+            "error": {
+                "busy": "Many players are signing up right now. Try again.",
+                "dates": "The event must start in the future, within a year, and last 24 hours at most.",
+                "forbidden": "You are not allowed to do this.",
+                "guildOnly": "This event is reserved to the members of the guild.",
+                "ilvl": "The item level of this character is too low for this event.",
+                "joined": "You already signed up for this event.",
+                "limit": "You already organize 10 coming events.",
+                "muted": "You are muted and cannot publish.",
+                "notFound": "This event no longer exists.",
+                "outsiders": "Players from outside the guild are already signed up.",
+                "places": "An event has between 1 and 40 places in total.",
+                "placesTaken": "More players are already signed up for one of the roles.",
+                "started": "This event has already started.",
+                "text": "The title or the description contains a word or a link that is not allowed.",
+                "unknown": "This did not work. Try again in a moment."
+            },
+            "filter": {
+                "all": "All",
+                "guild": "My guild",
+                "label": "Filter",
+                "mine": "My sign-ups",
+                "open": "Open to all"
+            },
+            "form": {
+                "audience": "Who can sign up",
+                "audienceAll": "Everyone",
+                "audienceGuild": "Members of the guild",
+                "begin": "Starts at",
+                "cancel": "Cancel",
+                "date": "Date",
+                "description": "Description (optional)",
+                "end": "Ends around",
+                "ilvl": "Minimum iLvl",
+                "inPast": "Pick a date in the future.",
+                "kind": "Type",
+                "organizer": "Organized by",
+                "organizerMe": "Me, with {$INTERPOLATION}",
+                "places": "Places",
+                "publish": "Publish the event",
+                "save": "Save",
+                "title": "Title"
+            },
+            "freePlaces": {
+                "many": "{$count} free places",
+                "one": "1 free place"
+            },
+            "ilvl": "iLvl {$INTERPOLATION}",
+            "kind": {
+                "mythicPlus": "Mythic+",
+                "other": "Other",
+                "pvp": "PvP",
+                "raid": "Raid"
+            },
+            "login": "Log in to take part",
+            "mine": {
+                "empty": "You are not signed up for anything yet. Pick an event in the calendar.",
+                "title": "My next events"
+            },
+            "minimumIlvl": " iLvl {$INTERPOLATION} minimum ",
+            "organizedBy": "Organized by",
+            "organizerGone": "a player who left",
+            "remove": "Delete",
+            "report": "Report",
+            "role": {
+                "dps": "DPS",
+                "dpsGroup": "DPS",
+                "heal": "Healer",
+                "heals": "Healers",
+                "tank": "Tank",
+                "tanks": "Tanks"
+            },
+            "roster": "Signed up",
+            "sheetWall": "Create your player profile to sign up for events and organize your own.",
+            "signup": {
+                "character": "Character",
+                "full": " This role is full. You join the waiting list, and get the first place that frees up when your turn comes. ",
+                "join": "Sign up",
+                "joinWaitlist": "Join the waiting list",
+                "leave": "Withdraw",
+                "left": "You are no longer signed up",
+                "login": "You need an account to sign up.",
+                "noCharacter": " You sign up with a character. Create one on your profile first. ",
+                "notMember": "None of your characters is in this guild.",
+                "registered": "Signed up",
+                "registeredHint": " You get a notification if the event changes or is cancelled. ",
+                "registeredTitle": "You are signed up",
+                "role": "Role for this event",
+                "started": "This event has already started.",
+                "title": "My sign-up",
+                "tooLow": " {$INTERPOLATION} has item level {$INTERPOLATION_1}. This event needs {$INTERPOLATION_2}. ",
+                "waiting": "Waiting list",
+                "waitingHint": " You get a notification as soon as a place is yours, and if the event changes or is cancelled. ",
+                "waitingTitle": "You are on the waiting list"
+            },
+            "title": "Events",
+            "waitlist": "Waiting list"
+        }
+    }
+}

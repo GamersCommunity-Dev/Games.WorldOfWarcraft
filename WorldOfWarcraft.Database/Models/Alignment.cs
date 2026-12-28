@@ -13,6 +13,4 @@ public partial class Alignment : IKeyTable
     public string Entitled { get; set; } = null!;
 
     public virtual ICollection<Character> Characters { get; set; } = new List<Character>();
-
-    public virtual ICollection<Event> Events { get; set; } = new List<Event>();
 }

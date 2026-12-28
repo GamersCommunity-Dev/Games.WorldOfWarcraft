@@ -1,0 +1,55 @@
+<section class="event-editor gc-enter">
+    <nb-card>
+        <nb-card-header>
+            <h1 class="event-editor__title gc-display">
+                @if (publicId()) {
+                    <span i18n="@@wow.event.editor.title">Change the event</span>
+                } @else {
+                    <span i18n="@@wow.event.create">Create an event</span>
+                }
+            </h1>
+        </nb-card-header>
+        <nb-card-body>
+            @if (!membership.loading() && !membership.isAuthenticated()) {
+                <div class="event-editor__step">
+                    <p i18n="@@wow.event.editor.login">You need an account to organize an event.</p>
+                    <a href="/users/login" nbButton status="primary">
+                        <span i18n="@@wow.event.login">Log in to take part</span>
+                    </a>
+                </div>
+            } @else if (membership.needsSheet()) {
+                <wow-create-sheet-wall [message]="sheetWallMessage" />
+            } @else if (loading()) {
+                <gc-skeleton-text [lines]="8" />
+            } @else if (blocked(); as message) {
+                <div class="event-editor__step">
+                    <p>{{ message }}</p>
+                    <a nbButton status="basic" [routerLink]="eventsLink">
+                        <span i18n="@@wow.event.back">Back to the calendar</span>
+                    </a>
+                </div>
+            } @else if (context.hasValue()) {
+                @if (!publicId() && context.value().characters.length === 0) {
+                    <div class="event-editor__step">
+                        <p i18n="@@wow.event.editor.noCharacter">
+                            An event is organized with a character. Create one on your profile first.
+                        </p>
+                        <a nbButton status="primary" [routerLink]="sheetLink">
+                            <span i18n="@@wow.guild.directory.createCharacter">Create a character</span>
+                        </a>
+                    </div>
+                } @else {
+                    <wow-event-form
+                        [event]="context.value().event"
+                        [guilds]="context.value().guilds"
+                        [characters]="context.value().characters"
+                        [saving]="saving()"
+                        [errorCode]="errorCode()"
+                        (save)="onSave($event)"
+                        (cancel)="onCancel()"
+                    />
+                }
+            }
+        </nb-card-body>
+    </nb-card>
+</section>

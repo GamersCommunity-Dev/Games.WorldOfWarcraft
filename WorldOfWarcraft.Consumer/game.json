@@ -6,7 +6,8 @@
   "navigation": [
     { "path": "/sheet", "label": { "en": "My profile", "fr": "Ma fiche" } },
     { "path": "/search", "query": { "type": "guilds" }, "activePrefix": "/guilds", "label": { "en": "Guilds", "fr": "Guildes" } },
-    { "path": "/search", "query": { "type": "characters" }, "activePrefix": "/players", "label": { "en": "Characters", "fr": "Personnages" } }
+    { "path": "/search", "query": { "type": "characters" }, "activePrefix": "/players", "label": { "en": "Characters", "fr": "Personnages" } },
+    { "path": "/events", "label": { "en": "Events", "fr": "Événements" } }
   ],
   "search": { "path": "/search", "label": { "en": "Search a character or a guild", "fr": "Rechercher un personnage ou une guilde" } },
   "resources": [
@@ -18,6 +19,8 @@
     { "name": "Guilds", "public": ["Get", "Search"], "private": ["ListPostable", "Create", "Update", "SetRank", "Kick", "Leave", "TransferLeadership", "Disband"] },
     { "name": "GuildApplications", "private": ["Create", "ListMine", "Withdraw", "List", "Review"] },
     { "name": "GamePosts", "public": ["ListGuildWall"], "private": ["Create", "ListPending", "Update", "Moderate", "Delete"] },
+    { "name": "Events", "public": ["Get", "Search"], "private": ["ListMine", "Create", "Update", "Delete", "Report"] },
+    { "name": "EventParticipants", "private": ["Join", "Leave"] },
     { "name": "Characters", "public": ["Get", "List", "Options", "Search"], "private": ["Create", "Update", "Delete"] },
     { "name": "PlayerPictures", "public": ["List"], "private": ["Create", "Update", "Delete"] },
     { "name": "PlayerVideos", "public": ["List"], "private": ["Create", "Update", "Delete"] },
@@ -40,6 +43,16 @@
       "key": "guild_leadership",
       "label": { "en": "Guilds handed to me", "fr": "Guildes qui me sont confiées" },
       "description": { "en": "The leader of your guild leaves the site and you take over.", "fr": "Le chef de votre guilde quitte le site et vous prenez la relève." }
+    },
+    {
+      "key": "event_changed",
+      "label": { "en": "Changes to my events", "fr": "Changements de mes événements" },
+      "description": { "en": "An event you signed up for is changed or cancelled.", "fr": "Un événement auquel vous êtes inscrit est modifié ou annulé." }
+    },
+    {
+      "key": "event_place",
+      "label": { "en": "Places in full events", "fr": "Places dans les événements complets" },
+      "description": { "en": "You leave a waiting list and get a place.", "fr": "Vous quittez une liste d'attente et obtenez une place." }
     }
   ]
 }

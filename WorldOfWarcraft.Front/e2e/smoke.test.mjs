@@ -18,6 +18,7 @@ const PAGES = {
     "world-of-warcraft/search?type=guilds": "Wilder Covenant",
     "world-of-warcraft/search?type=characters": "Valdric",
     "world-of-warcraft/guilds/new": "Nightfall#1274",
+    "world-of-warcraft/events": "Keys +12 as a team",
 };
 
 let server, browser, origin;

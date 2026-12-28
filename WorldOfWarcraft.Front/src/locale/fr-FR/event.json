@@ -1,0 +1,129 @@
+{
+    "wow": {
+        "event": {
+            "audience": {
+                "guild": "Réservé à la guilde",
+                "open": "Ouvert à tous"
+            },
+            "back": "Retour au calendrier",
+            "calendar": {
+                "empty": "Aucun événement ce mois-ci.",
+                "failed": "Les événements n'ont pas pu être chargés.",
+                "next": "Mois suivant",
+                "previous": "Mois précédent",
+                "today": "Aujourd'hui"
+            },
+            "cancel": {
+                "confirm": "Annuler l'événement",
+                "heading": "Annuler cet événement ?",
+                "keep": "Le garder",
+                "message": "Il disparaît du calendrier et tous les inscrits sont prévenus. Cette action est définitive."
+            },
+            "cancelEvent": "Annuler l'événement",
+            "create": "Créer un événement",
+            "edit": "Modifier",
+            "editor": {
+                "login": "Il faut un compte pour organiser un événement.",
+                "noCharacter": "Un événement s'organise avec un personnage. Créez-en un d'abord sur votre profil.",
+                "title": "Modifier l'événement"
+            },
+            "error": {
+                "busy": "Beaucoup de joueurs s'inscrivent en ce moment. Réessayez.",
+                "dates": "L'événement doit commencer dans le futur, d'ici un an, et durer 24 heures au plus.",
+                "forbidden": "Vous n'avez pas le droit de faire cela.",
+                "guildOnly": "Cet événement est réservé aux membres de la guilde.",
+                "ilvl": "L'iLvl de ce personnage est trop bas pour cet événement.",
+                "joined": "Vous êtes déjà inscrit à cet événement.",
+                "limit": "Vous organisez déjà 10 événements à venir.",
+                "muted": "Vous êtes réduit au silence et ne pouvez pas publier.",
+                "notFound": "Cet événement n'existe plus.",
+                "outsiders": "Des joueurs extérieurs à la guilde sont déjà inscrits.",
+                "places": "Un événement compte entre 1 et 40 places au total.",
+                "placesTaken": "Il y a déjà plus de joueurs inscrits dans un des rôles.",
+                "started": "Cet événement a déjà commencé.",
+                "text": "Le titre ou la description contient un mot ou un lien qui n'est pas autorisé.",
+                "unknown": "Cela n'a pas fonctionné. Réessayez dans un instant."
+            },
+            "filter": {
+                "all": "Tous",
+                "guild": "Ma guilde",
+                "label": "Filtrer",
+                "mine": "Mes inscriptions",
+                "open": "Ouverts à tous"
+            },
+            "form": {
+                "audience": "Qui peut s'inscrire",
+                "audienceAll": "Tout le monde",
+                "audienceGuild": "Les membres de la guilde",
+                "begin": "Commence à",
+                "cancel": "Annuler",
+                "date": "Date",
+                "description": "Description (facultative)",
+                "end": "Finit vers",
+                "ilvl": "iLvl minimum",
+                "inPast": "Choisissez une date à venir.",
+                "kind": "Type",
+                "organizer": "Organisé par",
+                "organizerMe": "Moi, avec {$INTERPOLATION}",
+                "places": "Places",
+                "publish": "Publier l'événement",
+                "save": "Enregistrer",
+                "title": "Titre"
+            },
+            "freePlaces": {
+                "many": "{$count} places libres",
+                "one": "1 place libre"
+            },
+            "ilvl": "iLvl {$INTERPOLATION}",
+            "kind": {
+                "mythicPlus": "Mythique +",
+                "other": "Autre",
+                "pvp": "JcJ",
+                "raid": "Raid"
+            },
+            "login": "Se connecter pour participer",
+            "mine": {
+                "empty": "Vous n'êtes inscrit à rien pour l'instant. Choisissez un événement dans le calendrier.",
+                "title": "Mes prochains événements"
+            },
+            "minimumIlvl": "iLvl {$INTERPOLATION} minimum",
+            "organizedBy": "Organisé par",
+            "organizerGone": "un joueur parti",
+            "remove": "Supprimer",
+            "report": "Signaler",
+            "role": {
+                "dps": "DPS",
+                "dpsGroup": "DPS",
+                "heal": "Soigneur",
+                "heals": "Soigneurs",
+                "tank": "Tank",
+                "tanks": "Tanks"
+            },
+            "roster": "Inscrits",
+            "sheetWall": "Créez votre profil de joueur pour vous inscrire aux événements et organiser les vôtres.",
+            "signup": {
+                "character": "Personnage",
+                "full": "Ce rôle est complet. Vous rejoignez la liste d'attente et prenez la première place qui se libère quand vient votre tour.",
+                "join": "M'inscrire",
+                "joinWaitlist": "Rejoindre la liste d'attente",
+                "leave": "Me désinscrire",
+                "left": "Vous n'êtes plus inscrit",
+                "login": "Il faut un compte pour s'inscrire.",
+                "noCharacter": "On s'inscrit avec un personnage. Créez-en un d'abord sur votre profil.",
+                "notMember": "Aucun de vos personnages n'est dans cette guilde.",
+                "registered": "Inscrit",
+                "registeredHint": "Vous recevez une notification si l'événement change ou est annulé.",
+                "registeredTitle": "Vous êtes inscrit",
+                "role": "Rôle pour cet événement",
+                "started": "Cet événement a déjà commencé.",
+                "title": "Mon inscription",
+                "tooLow": "{$INTERPOLATION} a un iLvl de {$INTERPOLATION_1}. Il faut {$INTERPOLATION_2} pour cet événement.",
+                "waiting": "Liste d'attente",
+                "waitingHint": "Vous recevez une notification dès qu'une place est à vous, et si l'événement change ou est annulé.",
+                "waitingTitle": "Vous êtes sur la liste d'attente"
+            },
+            "title": "Événements",
+            "waitlist": "Liste d'attente"
+        }
+    }
+}

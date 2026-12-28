@@ -5,6 +5,11 @@
                 "empty": "Aucun personnage pour le moment.",
                 "label": "Derniers personnages"
             },
+            "events": {
+                "calendar": "Voir le calendrier",
+                "empty": "Aucun événement prévu dans les 30 prochains jours.",
+                "label": "Prochains événements"
+            },
             "guilds": {
                 "empty": "Aucune guilde pour le moment.",
                 "label": "Dernières guildes"

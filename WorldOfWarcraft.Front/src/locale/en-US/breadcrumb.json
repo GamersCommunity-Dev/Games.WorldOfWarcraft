@@ -1,6 +1,9 @@
 {
     "wow": {
         "breadcrumb": {
+            "event": "Event",
+            "eventCreate": "Create an event",
+            "events": "Events",
             "guild": "Guild",
             "guildCreate": "Found a guild",
             "player": "Player",

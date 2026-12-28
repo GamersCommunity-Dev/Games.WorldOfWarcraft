@@ -1,0 +1,79 @@
+<section class="event-calendar gc-enter">
+    <header class="event-calendar__head">
+        <h1 class="event-calendar__title gc-display" i18n="@@wow.event.title">Events</h1>
+        @if (membership.hasSheet()) {
+            <a nbButton status="primary" [routerLink]="createLink">
+                <nb-icon icon="plus-outline" />
+                <span i18n="@@wow.event.create">Create an event</span>
+            </a>
+        } @else if (!membership.loading() && !membership.isAuthenticated()) {
+            <a href="/users/login" nbButton status="primary">
+                <span i18n="@@wow.event.login">Log in to take part</span>
+            </a>
+        }
+    </header>
+
+    @if (membership.needsSheet()) {
+        <wow-create-sheet-wall variant="inline" [message]="sheetWallMessage" />
+    }
+
+    <div class="event-calendar__filters" role="group" aria-label="Filter" i18n-aria-label="@@wow.event.filter.label">
+        @for (option of filters(); track option.value) {
+            <button
+                class="event-calendar__filter"
+                type="button"
+                [attr.aria-pressed]="option.value === filter()"
+                (click)="filter.set(option.value)"
+            >
+                {{ option.label }}
+            </button>
+        }
+    </div>
+
+    <div class="event-calendar__layout">
+        <nb-card class="event-calendar__main">
+            <nb-card-body>
+                @if (failed()) {
+                    <div class="event-calendar__failed">
+                        <p i18n="@@wow.event.calendar.failed">The events could not be loaded.</p>
+                        <button nbButton status="basic" type="button" (click)="events.reload()">
+                            <span i18n="@@wow.guild.create.retry">Try again</span>
+                        </button>
+                    </div>
+                } @else {
+                    <wow-month-calendar
+                        [(month)]="month"
+                        [entries]="entries()"
+                        [labels]="calendarLabels"
+                        [busy]="busy()"
+                    />
+                    <ul class="event-calendar__legend">
+                        @for (kind of kinds; track kind.value) {
+                            <li>
+                                <span
+                                    class="event-calendar__dot"
+                                    aria-hidden="true"
+                                    [style.background]="kind.color"
+                                ></span>
+                                {{ kind.label }}
+                            </li>
+                        }
+                    </ul>
+                }
+            </nb-card-body>
+        </nb-card>
+
+        @if (membership.hasSheet()) {
+            <nb-card class="event-calendar__side">
+                <nb-card-header i18n="@@wow.event.mine.title">My next events</nb-card-header>
+                <nb-card-body>
+                    @if (minePending()) {
+                        <gc-skeleton-text [lines]="4" />
+                    } @else if (mine.hasValue()) {
+                        <wow-event-list [events]="mine.value()" [emptyMessage]="noneMine" />
+                    }
+                </nb-card-body>
+            </nb-card>
+        }
+    </div>
+</section>

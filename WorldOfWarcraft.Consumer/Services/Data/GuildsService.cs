@@ -20,7 +20,8 @@ public class GuildsService(
     WorldOfWarcraftDbContext context,
     IGuildWhispers whispers,
     ICharacterDirectory characters,
-    IGuildAds ads) : IBusService
+    IGuildAds ads,
+    IEventDepartures events) : IBusService
 {
     private const int MaxSearchTake = 50;
 
@@ -472,7 +473,9 @@ public class GuildsService(
             throw new ForbiddenException("GUILD_RANK_REQUIRED", "Cannot kick a member of equal or higher rank");
 
         _context.GuildMembers.Remove(membership);
+        await events.StageGuildDepartureAsync(guild.Id, membership.IdCharacter, ct);
         await _context.SaveChangesAsync(ct);
+        await events.OnSavedAsync(ct);
 
         var kicked = await characters.OwnerOfAsync(membership.IdCharacter, ct);
         await whispers.OnMemberLeftAsync(guild.Id, guild.PublicId, kicked, ct);
@@ -499,7 +502,9 @@ public class GuildsService(
             throw new BadRequestException("LEADER_CANNOT_LEAVE", "Transfer leadership or disband the guild first");
 
         _context.GuildMembers.Remove(membership);
+        await events.StageGuildDepartureAsync(guild.Id, membership.IdCharacter, ct);
         await _context.SaveChangesAsync(ct);
+        await events.OnSavedAsync(ct);
 
         await whispers.OnMemberLeftAsync(guild.Id, guild.PublicId, owner, ct);
 
@@ -561,10 +566,11 @@ public class GuildsService(
         if (!string.Equals((request.Confirmation ?? "").Trim(), handle, StringComparison.Ordinal))
             throw new BadRequestException("CONFIRMATION_MISMATCH", "Type the guild handle to confirm");
 
-        await GuildRemoval.StageAsync(_context, ads, guild, ct);
+        await GuildRemoval.StageAsync(_context, ads, events, guild, ct);
         await _context.SaveChangesAsync(ct);
 
         await whispers.OnDisbandedAsync(guild.PublicId, ct);
+        await events.OnSavedAsync(ct);
 
         return new GuildDisbandResult { PublicId = guild.PublicId, Handle = handle };
     }

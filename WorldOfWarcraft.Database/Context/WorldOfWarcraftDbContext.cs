@@ -204,19 +204,19 @@ public partial class WorldOfWarcraftDbContext : DbContext
                 .HasColumnType("datetime");
             entity.Property(e => e.DateHourBegin).HasColumnType("datetime");
             entity.Property(e => e.DateHourEnd).HasColumnType("datetime");
-            entity.Property(e => e.Description).HasColumnType("text");
-            entity.Property(e => e.Entitled).HasMaxLength(50);
-            entity.Property(e => e.Location).HasMaxLength(50);
+            entity.Property(e => e.Description).HasMaxLength(2000);
+            entity.Property(e => e.Entitled).HasMaxLength(80);
+            entity.Property(e => e.Kind).HasMaxLength(20);
+            entity.Property(e => e.RowVersion).IsRowVersion();
             entity.Property(e => e.ModificationDate)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
-            entity.Property(e => e.Picture)
-                .HasDefaultValue("http://icon-icons.com/icons2/632/PNG/512/event-planner_icon-icons.com_58034.png")
-                .HasColumnType("text");
+            entity.HasIndex(e => e.DateHourBegin);
 
-            entity.HasOne(d => d.IdAlignmentsNavigation).WithMany(p => p.Events)
-                .HasForeignKey(d => d.IdAlignments)
-                .HasConstraintName("FK_Event_Alignment");
+            entity.HasOne(d => d.IdGuildNavigation).WithMany(p => p.Events)
+                .HasForeignKey(d => d.IdGuild)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Event_Guild");
 
             entity.HasOne(d => d.IdOrganizerNavigation).WithMany(p => p.Events)
                 .HasForeignKey(d => d.IdOrganizer)
@@ -234,6 +234,14 @@ public partial class WorldOfWarcraftDbContext : DbContext
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
 
+            // A character signs up once per event.
+            entity.HasIndex(e => new { e.IdEvent, e.IdCharacters }).IsUnique();
+
+            entity.HasOne(d => d.IdDirectionNavigation).WithMany()
+                .HasForeignKey(d => d.IdDirection)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_EventParticipant_Direction");
+
             entity.HasOne(d => d.IdCharactersNavigation).WithMany(p => p.EventParticipants)
                 .HasForeignKey(d => d.IdCharacters)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -246,6 +254,7 @@ public partial class WorldOfWarcraftDbContext : DbContext
 
             entity.HasOne(d => d.IdStatusNavigation).WithMany(p => p.EventParticipants)
                 .HasForeignKey(d => d.IdStatus)
+                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_EventParticipant_Status");
         });
 

@@ -1,6 +1,9 @@
 {
     "wow": {
         "breadcrumb": {
+            "event": "Événement",
+            "eventCreate": "Créer un événement",
+            "events": "Événements",
             "guild": "Guilde",
             "guildCreate": "Fonder une guilde",
             "player": "Joueur",
