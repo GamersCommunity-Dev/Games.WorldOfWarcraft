@@ -1,0 +1,47 @@
+<div class="event-roster">
+    @for (role of roles(); track role.value) {
+        <section>
+            <h3 class="event-roster__role">
+                <span class="event-roster__roleName">
+                    <wow-icon kind="role" [slug]="role.value" [size]="20" />
+                    {{ role.groupLabel }}
+                </span>
+                <span class="event-roster__count">{{ role.players.length }} / {{ role.places }}</span>
+            </h3>
+            <ul class="event-roster__list">
+                @for (player of role.players; track player.characterPublicId) {
+                    <li>
+                        <a
+                            class="event-roster__player"
+                            [class.event-roster__player--viewer]="isViewer(player.characterPublicId)"
+                            [routerLink]="[playersLink, player.playerPublicId]"
+                        >
+                            <strong [style.color]="player.color">{{ player.pseudo }}</strong>
+                            <span class="event-roster__spec">
+                                {{ player.className | gameTerm }} {{ player.specializationName | gameTerm }} ·
+                                <span i18n="@@wow.event.ilvl">iLvl {{ player.ilvl }}</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+                @if (role.free > 0) {
+                    <li class="event-roster__free">{{ freeLabel(role.free) }}</li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+@if (waiting().length > 0) {
+    <h3 class="event-roster__waitTitle" i18n="@@wow.event.waitlist">Waiting list</h3>
+    <ol class="event-roster__wait">
+        @for (player of waiting(); track player.characterPublicId) {
+            <li>
+                <a [routerLink]="[playersLink, player.playerPublicId]" [style.color]="player.color">
+                    {{ player.pseudo }}
+                </a>
+                , {{ roleLabel(player.role) }}
+            </li>
+        }
+    </ol>
+}

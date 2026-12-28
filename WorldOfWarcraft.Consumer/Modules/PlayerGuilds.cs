@@ -10,6 +10,7 @@ namespace WorldOfWarcraft.Consumer.Modules;
 public sealed class PlayerGuilds(
     WorldOfWarcraftDbContext context,
     IGuildAds ads,
+    IEventDepartures events,
     IGuildWhispers whispers,
     IGuildNotifications notifications) : IPlayerGuilds
 {
@@ -52,7 +53,7 @@ public sealed class PlayerGuilds(
             }
             else
             {
-                await GuildRemoval.StageAsync(context, ads, guild, ct);
+                await GuildRemoval.StageAsync(context, ads, events, guild, ct);
                 disbanded.Add(guild.PublicId);
             }
         }

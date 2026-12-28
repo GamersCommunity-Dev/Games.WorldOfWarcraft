@@ -2,6 +2,12 @@ import { createGatewayListHandler, gatewayUrl } from "@gamerscommunity-dev/gc-ms
 import { CharacterDto } from "@features/characters/dto/character.dto";
 import { CharacterListRequestDto } from "@features/characters/dto/character-list-request.dto";
 import { CharacterCreateRequestDto } from "@features/characters/dto/character-create-request.dto";
+import { EventDto } from "@features/events/dto/event.dto";
+import { EventJoinRequestDto } from "@features/events/dto/event-join-request.dto";
+import { EventLeaveRequestDto } from "@features/events/dto/event-leave-request.dto";
+import { EventSaveRequestDto } from "@features/events/dto/event-save-request.dto";
+import { EventSearchRequestDto } from "@features/events/dto/event-search-request.dto";
+import { EventTargetDto } from "@features/events/dto/event-target.dto";
 import { GamePostDto } from "@features/guilds/dto/game-post.dto";
 import { GuildWallRequestDto } from "@features/guilds/dto/guild-wall-request.dto";
 import { GamePostUpdateRequestDto } from "@features/guilds/dto/game-post-update-request.dto";
@@ -38,6 +44,15 @@ import {
     mockGuildWallPosts,
     mockPendingPosts,
 } from "./catalog/orgs";
+import {
+    deleteMockEvent,
+    joinMockEvent,
+    leaveMockEvent,
+    mockEventByPublicId,
+    mySignedUpEvents,
+    saveMockEvent,
+    searchMockEvents,
+} from "./catalog/events";
 import { pageByCursor } from "./catalog/search-page";
 import { mockGuildLinks } from "./catalog/guild-links";
 import { mockHomeFeed, mockLfgMessages, mockPostableGuilds, mockRecruitmentMessages } from "./catalog/home-feed";
@@ -48,7 +63,13 @@ import { getSessionPersona } from "./catalog/session";
 
 const charactersUrl = gatewayUrl(environment.apiUrl, "worldofwarcraft", "Characters");
 const playersUrl = gatewayUrl(environment.apiUrl, "worldofwarcraft", "Players");
+const eventsUrl = gatewayUrl(environment.apiUrl, "worldofwarcraft", "Events");
+const eventParticipantsUrl = gatewayUrl(environment.apiUrl, "worldofwarcraft", "EventParticipants");
 const linksUrl = gatewayUrl(environment.apiUrl, "worldofwarcraft", "PlayerLinks");
+
+function eventResponse(event: EventDto | null): HttpResponse<EventDto | { Code: string }> {
+    return event ? HttpResponse.json(event) : HttpResponse.json({ Code: "EVENT_NOT_FOUND" }, { status: 404 });
+}
 
 let characters: CharacterDto[] = [...mockCharacters];
 
@@ -452,6 +473,33 @@ export const handlers = [
         resource: "Classes",
         data: mockClasses,
     }),
+    http.post(`${eventsUrl}/actions/Search`, async ({ request }) =>
+        HttpResponse.json(searchMockEvents((await request.json()) as EventSearchRequestDto)),
+    ),
+    http.post(`${eventsUrl}/actions/ListMine`, () => HttpResponse.json(mySignedUpEvents())),
+    http.get(`${eventsUrl}/:publicId`, ({ params }) =>
+        eventResponse(mockEventByPublicId(params["publicId"] as string)),
+    ),
+    http.post(`${eventsUrl}/actions/Create`, async ({ request }) =>
+        HttpResponse.json(saveMockEvent((await request.json()) as EventSaveRequestDto)),
+    ),
+    http.post(`${eventsUrl}/actions/Update`, async ({ request }) =>
+        HttpResponse.json(saveMockEvent((await request.json()) as EventSaveRequestDto)),
+    ),
+    http.post(`${eventsUrl}/actions/Delete`, async ({ request }) => {
+        const { publicId } = (await request.json()) as EventTargetDto;
+        deleteMockEvent(publicId);
+        return HttpResponse.json({ publicId });
+    }),
+    http.post(`${eventsUrl}/actions/Report`, async ({ request }) =>
+        HttpResponse.json({ publicId: ((await request.json()) as EventTargetDto).publicId }),
+    ),
+    http.post(`${eventParticipantsUrl}/actions/Join`, async ({ request }) =>
+        eventResponse(joinMockEvent((await request.json()) as EventJoinRequestDto)),
+    ),
+    http.post(`${eventParticipantsUrl}/actions/Leave`, async ({ request }) =>
+        eventResponse(leaveMockEvent(((await request.json()) as EventLeaveRequestDto).eventPublicId)),
+    ),
     http.post(gatewayUrl(environment.apiUrl, "worldofwarcraft", "HomeFeed", "actions", "Get"), () =>
         HttpResponse.json(mockHomeFeed),
     ),

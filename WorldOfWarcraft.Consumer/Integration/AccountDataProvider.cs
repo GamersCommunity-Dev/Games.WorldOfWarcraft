@@ -8,7 +8,7 @@ namespace WorldOfWarcraft.Consumer.Integration;
 /// <summary>
 /// Everything the game holds about a player: what they download, and what goes with their account.
 /// </summary>
-public sealed class AccountDataProvider(WorldOfWarcraftDbContext context, IPlayerGuilds guilds, IPlayerAds ads) : IAccountDataProvider
+public sealed class AccountDataProvider(WorldOfWarcraftDbContext context, IPlayerGuilds guilds, IPlayerAds ads, IEventDepartures events) : IAccountDataProvider
 {
     public async Task<object?> ExportAsync(Guid accountId, CancellationToken ct = default)
     {
@@ -61,7 +61,14 @@ public sealed class AccountDataProvider(WorldOfWarcraftDbContext context, IPlaye
                     Status = a.IdStatusNavigation.Entitled,
                     a.CreationDate,
                 }).ToList(),
-                Events = c.EventParticipants.Select(e => e.IdEventNavigation.Entitled).ToList(),
+                Events = c.EventParticipants.Select(e => new
+                {
+                    Event = e.IdEventNavigation.Entitled,
+                    e.IdEventNavigation.DateHourBegin,
+                    Role = e.IdDirectionNavigation.Entitled,
+                    Status = e.IdStatusNavigation.Entitled,
+                }).ToList(),
+                OrganizedEvents = c.Events.Select(e => new { e.CreationDate, e.Entitled, e.Description, e.DateHourBegin }).ToList(),
             }).ToListAsync(ct),
             Links = await context.PlayerLinks.AsNoTracking().Where(l => l.IdPlayer == id)
                 .Select(l => new { l.CreationDate, l.Label, l.Url }).ToListAsync(ct),
@@ -101,10 +108,8 @@ public sealed class AccountDataProvider(WorldOfWarcraftDbContext context, IPlaye
             var removal = await guilds.StageRemovalAsync(id, ct);
             await ads.StageRemovalAsync(id, ct);
 
-            foreach (var organized in await context.Events.Where(e => e.IdOrganizerNavigation!.IdPlayer == id).ToListAsync(ct))
-                organized.IdOrganizer = null;
-            context.EventParticipants.RemoveRange(
-                await context.EventParticipants.Where(e => e.IdCharactersNavigation.IdPlayer == id).ToListAsync(ct));
+            await events.StageCharactersRemovalAsync(
+                await context.Characters.AsNoTracking().Where(c => c.IdPlayer == id).Select(c => c.Id).ToListAsync(ct), ct);
             context.CharacterJobs.RemoveRange(
                 await context.CharacterJobs.Where(j => j.IdCharacterNavigation.IdPlayer == id).ToListAsync(ct));
             context.Characters.RemoveRange(await context.Characters.Where(c => c.IdPlayer == id).ToListAsync(ct));
@@ -118,6 +123,7 @@ public sealed class AccountDataProvider(WorldOfWarcraftDbContext context, IPlaye
             await context.SaveChangesAsync(ct);
 
             await guilds.OnRemovedAsync(removal, ct);
+            await events.OnSavedAsync(ct);
         }
     }
 }

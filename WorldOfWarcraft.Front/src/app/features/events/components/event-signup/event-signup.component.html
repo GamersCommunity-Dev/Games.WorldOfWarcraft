@@ -1,0 +1,101 @@
+@if (event().summary.viewerSignup; as signup) {
+    <p class="event-signup__state">
+        @if (signup.isWaiting()) {
+            <strong i18n="@@wow.event.signup.waitingTitle">You are on the waiting list</strong>
+        } @else {
+            <strong i18n="@@wow.event.signup.registeredTitle">You are signed up</strong>
+        }
+        <span>{{ signup.asLabel() }}</span>
+    </p>
+    @if (event().summary.hasStarted()) {
+        <p class="event-signup__hint" i18n="@@wow.event.signup.started">This event has already started.</p>
+    } @else {
+        <p class="event-signup__hint">
+            @if (signup.isWaiting()) {
+                <span i18n="@@wow.event.signup.waitingHint">
+                    You get a notification as soon as a place is yours, and if the event changes or is cancelled.
+                </span>
+            } @else {
+                <span i18n="@@wow.event.signup.registeredHint">
+                    You get a notification if the event changes or is cancelled.
+                </span>
+            }
+        </p>
+        <button nbButton fullWidth outline status="basic" type="button" [disabled]="saving()" (click)="leave.emit()">
+            <span i18n="@@wow.event.signup.leave">Withdraw</span>
+        </button>
+    }
+} @else if (event().summary.hasStarted()) {
+    <p class="event-signup__hint" i18n="@@wow.event.signup.started">This event has already started.</p>
+} @else if (candidates().length === 0) {
+    @if (event().summary.guildOnly) {
+        <p class="event-signup__hint" i18n="@@wow.event.signup.notMember">None of your characters is in this guild.</p>
+    } @else {
+        <p class="event-signup__hint" i18n="@@wow.event.signup.noCharacter">
+            You sign up with a character. Create one on your profile first.
+        </p>
+        <a nbButton fullWidth status="primary" [routerLink]="sheetLink">
+            <span i18n="@@wow.guild.directory.createCharacter">Create a character</span>
+        </a>
+    }
+} @else {
+    <form class="event-signup__form" (ngSubmit)="submit()">
+        <div class="event-signup__field">
+            <span i18n="@@wow.event.signup.character">Character</span>
+            <nb-select
+                fullWidth
+                [ngModel]="characterPublicId()"
+                (ngModelChange)="characterPublicId.set($event)"
+                [ngModelOptions]="{ standalone: true }"
+            >
+                @for (candidate of candidates(); track candidate.publicId) {
+                    <nb-option [value]="candidate.publicId">
+                        {{ candidate.pseudo }}, {{ candidate.className | gameTerm }} ({{ candidate.ilvl }})
+                    </nb-option>
+                }
+            </nb-select>
+        </div>
+
+        <fieldset class="event-signup__field">
+            <legend i18n="@@wow.event.signup.role">Role for this event</legend>
+            <div class="event-signup__roles">
+                @for (option of roles(); track option.value) {
+                    <label class="event-signup__choice">
+                        <input
+                            type="radio"
+                            name="event-role"
+                            [checked]="option.value === role()"
+                            (change)="role.set(option.value)"
+                        />
+                        <wow-icon kind="role" [slug]="option.value" [size]="18" />
+                        {{ option.label }}
+                    </label>
+                }
+            </div>
+        </fieldset>
+
+        @if (tooLow()) {
+            <p class="event-signup__notice" i18n="@@wow.event.signup.tooLow">
+                {{ character()?.pseudo }} has item level {{ character()?.ilvl }}. This event needs
+                {{ event().summary.minimumIlvl }}.
+            </p>
+        } @else if (full()) {
+            <p class="event-signup__notice" i18n="@@wow.event.signup.full">
+                This role is full. You join the waiting list, and get the first place that frees up when your turn
+                comes.
+            </p>
+        }
+
+        <button nbButton fullWidth status="primary" type="submit" [disabled]="saving() || tooLow()">
+            @if (full()) {
+                <span i18n="@@wow.event.signup.joinWaitlist">Join the waiting list</span>
+            } @else {
+                <span i18n="@@wow.event.signup.join">Sign up</span>
+            }
+        </button>
+    </form>
+}
+
+@if (errorCode(); as code) {
+    <p class="event-signup__error" role="alert">{{ errorMessage(code) }}</p>
+}

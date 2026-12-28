@@ -1,0 +1,26 @@
+<ul class="event-list">
+    @for (event of events(); track event.publicId) {
+        <li>
+            <a
+                class="event-list__row"
+                [routerLink]="[eventsLink, event.publicId]"
+                [style.border-left-color]="event.kind.color"
+            >
+                <strong class="event-list__title">{{ event.title }}</strong>
+                <span class="event-list__when">
+                    {{ event.begin | date: "fullDate" }} · {{ event.begin | date: "shortTime" }}
+                </span>
+                @if (event.viewerSignup; as signup) {
+                    <span class="event-list__signup">{{ signup.statusLabel() }} · {{ signup.asLabel() }}</span>
+                } @else {
+                    <span class="event-list__when">
+                        {{ event.guildName ?? event.organizerPseudo }} · {{ event.registeredCount }} /
+                        {{ event.places }}
+                    </span>
+                }
+            </a>
+        </li>
+    } @empty {
+        <li class="event-list__empty">{{ emptyMessage() }}</li>
+    }
+</ul>

@@ -1,0 +1,98 @@
+.event-calendar__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.event-calendar__title {
+    margin: 0;
+    font-size: 1.75rem;
+}
+
+wow-create-sheet-wall {
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.event-calendar__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.event-calendar__filter {
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 9%, transparent);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.event-calendar__filter[aria-pressed="true"] {
+    border-color: var(--gc-accent, currentColor);
+    background: color-mix(in srgb, var(--gc-accent, currentColor) 18%, transparent);
+    color: var(--gc-accent, currentColor);
+}
+
+.event-calendar__filter:focus-visible {
+    outline: 2px solid var(--gc-accent, currentColor);
+    outline-offset: 2px;
+}
+
+.event-calendar__layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.5rem;
+}
+
+.event-calendar__main {
+    flex: 999 1 38rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.event-calendar__side {
+    flex: 1 1 18rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.event-calendar__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    font-size: 0.85rem;
+    list-style: none;
+}
+
+.event-calendar__legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.event-calendar__dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 0.2rem;
+}
+
+.event-calendar__failed {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+}
+
+.event-calendar__failed p {
+    margin: 0;
+}

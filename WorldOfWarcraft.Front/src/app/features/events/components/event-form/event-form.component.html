@@ -1,0 +1,206 @@
+<form class="event-form" (ngSubmit)="submit()">
+    <div class="event-form__field event-form__field--wide">
+        <label for="event-title" i18n="@@wow.event.form.title">Title</label>
+        <input
+            id="event-title"
+            nbInput
+            fullWidth
+            type="text"
+            autocomplete="off"
+            [attr.maxlength]="titleMaxLength"
+            [ngModel]="title()"
+            (ngModelChange)="title.set($event)"
+            [ngModelOptions]="{ standalone: true }"
+        />
+    </div>
+
+    <fieldset class="event-form__field event-form__field--wide">
+        <legend i18n="@@wow.event.form.kind">Type</legend>
+        <div class="event-form__kinds">
+            @for (option of kinds; track option.value) {
+                <label class="event-form__choice">
+                    <input
+                        type="radio"
+                        name="event-kind"
+                        [checked]="option.value === kind()"
+                        (change)="kind.set(option.value)"
+                    />
+                    <span class="event-form__dot" aria-hidden="true" [style.background]="option.color"></span>
+                    {{ option.label }}
+                </label>
+            }
+        </div>
+    </fieldset>
+
+    <div class="event-form__field">
+        <label for="event-date" i18n="@@wow.event.form.date">Date</label>
+        <input
+            id="event-date"
+            nbInput
+            fullWidth
+            type="date"
+            [ngModel]="date()"
+            (ngModelChange)="date.set($event)"
+            [ngModelOptions]="{ standalone: true }"
+        />
+    </div>
+
+    <div class="event-form__pair">
+        <div class="event-form__field">
+            <label for="event-begin" i18n="@@wow.event.form.begin">Starts at</label>
+            <input
+                id="event-begin"
+                nbInput
+                fullWidth
+                type="time"
+                [ngModel]="beginTime()"
+                (ngModelChange)="beginTime.set($event)"
+                [ngModelOptions]="{ standalone: true }"
+            />
+        </div>
+        <div class="event-form__field">
+            <label for="event-end" i18n="@@wow.event.form.end">Ends around</label>
+            <input
+                id="event-end"
+                nbInput
+                fullWidth
+                type="time"
+                [ngModel]="endTime()"
+                (ngModelChange)="endTime.set($event)"
+                [ngModelOptions]="{ standalone: true }"
+            />
+        </div>
+    </div>
+
+    @if (!event()) {
+        <div class="event-form__field">
+            <span i18n="@@wow.event.form.organizer">Organized by</span>
+            <nb-select
+                fullWidth
+                [ngModel]="organizer()"
+                (ngModelChange)="organizer.set($event)"
+                [ngModelOptions]="{ standalone: true }"
+            >
+                @for (guild of guilds(); track guild.publicId) {
+                    <nb-option [value]="guildPrefix + guild.publicId">{{ guild.entitled }}</nb-option>
+                }
+                @for (character of characters(); track character.publicId) {
+                    <nb-option [value]="characterPrefix + character.publicId">
+                        <span i18n="@@wow.event.form.organizerMe">Me, with {{ character.pseudo }}</span>
+                    </nb-option>
+                }
+            </nb-select>
+        </div>
+    }
+
+    @if (forGuild()) {
+        <div class="event-form__field">
+            <span i18n="@@wow.event.form.audience">Who can sign up</span>
+            <nb-select
+                fullWidth
+                [ngModel]="guildOnly()"
+                (ngModelChange)="guildOnly.set($event)"
+                [ngModelOptions]="{ standalone: true }"
+            >
+                <nb-option [value]="false"><span i18n="@@wow.event.form.audienceAll">Everyone</span></nb-option>
+                <nb-option [value]="true">
+                    <span i18n="@@wow.event.form.audienceGuild">Members of the guild</span>
+                </nb-option>
+            </nb-select>
+        </div>
+    }
+
+    <fieldset class="event-form__field event-form__field--wide">
+        <legend i18n="@@wow.event.form.places">Places</legend>
+        <div class="event-form__places">
+            <div class="event-form__field">
+                <label for="event-tanks" i18n="@@wow.event.role.tanks">Tanks</label>
+                <input
+                    id="event-tanks"
+                    nbInput
+                    fullWidth
+                    type="number"
+                    min="0"
+                    [attr.max]="maxPlaces"
+                    [ngModel]="tankPlaces()"
+                    (ngModelChange)="tankPlaces.set($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                />
+            </div>
+            <div class="event-form__field">
+                <label for="event-heals" i18n="@@wow.event.role.heals">Healers</label>
+                <input
+                    id="event-heals"
+                    nbInput
+                    fullWidth
+                    type="number"
+                    min="0"
+                    [attr.max]="maxPlaces"
+                    [ngModel]="healPlaces()"
+                    (ngModelChange)="healPlaces.set($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                />
+            </div>
+            <div class="event-form__field">
+                <label for="event-dps" i18n="@@wow.event.role.dpsGroup">DPS</label>
+                <input
+                    id="event-dps"
+                    nbInput
+                    fullWidth
+                    type="number"
+                    min="0"
+                    [attr.max]="maxPlaces"
+                    [ngModel]="dpsPlaces()"
+                    (ngModelChange)="dpsPlaces.set($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                />
+            </div>
+            <div class="event-form__field">
+                <label for="event-ilvl" i18n="@@wow.event.form.ilvl">Minimum iLvl</label>
+                <input
+                    id="event-ilvl"
+                    nbInput
+                    fullWidth
+                    type="number"
+                    min="0"
+                    [ngModel]="minimumIlvl()"
+                    (ngModelChange)="minimumIlvl.set($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                />
+            </div>
+        </div>
+    </fieldset>
+
+    <div class="event-form__field event-form__field--wide">
+        <label for="event-description" i18n="@@wow.event.form.description">Description (optional)</label>
+        <textarea
+            id="event-description"
+            nbInput
+            fullWidth
+            rows="4"
+            [attr.maxlength]="descriptionMaxLength"
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"
+            [ngModelOptions]="{ standalone: true }"
+        ></textarea>
+    </div>
+
+    <div class="event-form__footer">
+        @if (inPast()) {
+            <p class="event-form__error" role="alert" i18n="@@wow.event.form.inPast">Pick a date in the future.</p>
+        }
+        @if (errorCode(); as code) {
+            <p class="event-form__error" role="alert">{{ errorMessage(code) }}</p>
+        }
+        <button nbButton outline status="basic" type="button" [disabled]="saving()" (click)="cancel.emit()">
+            <span i18n="@@wow.event.form.cancel">Cancel</span>
+        </button>
+        <button nbButton status="primary" type="submit" [disabled]="!canSave()">
+            @if (event()) {
+                <span i18n="@@wow.event.form.save">Save</span>
+            } @else {
+                <span i18n="@@wow.event.form.publish">Publish the event</span>
+            }
+        </button>
+    </div>
+</form>

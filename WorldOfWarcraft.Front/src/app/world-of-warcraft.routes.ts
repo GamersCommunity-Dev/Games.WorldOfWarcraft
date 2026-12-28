@@ -12,6 +12,8 @@ import { PlatformAvatarStore } from "@core/stores/platform-avatar.store";
 import { CharactersService } from "@features/characters/services/characters.service";
 import { ClassesService } from "@features/classes/services/classes.service";
 import { ClassesStore } from "@features/classes/stores/classes.store";
+import { EventParticipantsService } from "@features/events/services/event-participants.service";
+import { EventsService } from "@features/events/services/events.service";
 import { GamePostsService } from "@features/guilds/services/game-posts.service";
 import { GuildApplicationsService } from "@features/guilds/services/guild-applications.service";
 import { GuildLinkService } from "@features/guilds/services/guild-link.service";
@@ -53,6 +55,8 @@ const wowRemoteProviders = [
     GuildLinkService,
     GamePostsService,
     GuildApplicationsService,
+    EventsService,
+    EventParticipantsService,
     LfgChatService,
     PostableGuildsService,
     LfgRealtimeService,
@@ -129,6 +133,39 @@ export const worldOfWarcraftRoutes: Routes = [
                 loadComponent: () =>
                     import("@features/guilds/pages/guild-sheet/guild-sheet.component").then(
                         (m) => m.GuildSheetComponent,
+                    ),
+            },
+            {
+                path: "events",
+                pathMatch: "full",
+                data: { breadcrumb: $localize`:@@wow.breadcrumb.events:Events` },
+                loadComponent: () =>
+                    import("@features/events/pages/event-calendar/event-calendar.component").then(
+                        (m) => m.EventCalendarComponent,
+                    ),
+            },
+            {
+                path: "events/new",
+                data: { breadcrumb: $localize`:@@wow.breadcrumb.eventCreate:Create an event` },
+                loadComponent: () =>
+                    import("@features/events/pages/event-editor/event-editor.component").then(
+                        (m) => m.EventEditorComponent,
+                    ),
+            },
+            {
+                path: "events/:publicId",
+                data: { breadcrumb: $localize`:@@wow.breadcrumb.event:Event` },
+                loadComponent: () =>
+                    import("@features/events/pages/event-sheet/event-sheet.component").then(
+                        (m) => m.EventSheetComponent,
+                    ),
+            },
+            {
+                path: "events/:publicId/edit",
+                data: { breadcrumb: $localize`:@@wow.breadcrumb.event:Event` },
+                loadComponent: () =>
+                    import("@features/events/pages/event-editor/event-editor.component").then(
+                        (m) => m.EventEditorComponent,
                     ),
             },
         ],

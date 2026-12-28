@@ -1,0 +1,81 @@
+:host {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.event-signup__form {
+    display: grid;
+    gap: 1rem;
+}
+
+.event-signup__field {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.event-signup__field > legend {
+    margin-bottom: 0.4rem;
+    padding: 0;
+    font-size: inherit;
+}
+
+.event-signup__roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.event-signup__choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 0.6rem;
+    cursor: pointer;
+}
+
+.event-signup__choice:has(input:checked) {
+    border-color: var(--gc-accent, currentColor);
+    box-shadow: 0 0 0 1px var(--gc-accent, currentColor);
+}
+
+.event-signup__choice:has(input:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* The whole tile is the control: the native radio stays for the keyboard and screen readers. */
+.event-signup__choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.event-signup__state {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+}
+
+.event-signup__hint {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.event-signup__notice {
+    margin: 0;
+    color: #ffd48a;
+    font-size: 0.9rem;
+}
+
+.event-signup__error {
+    margin: 0;
+    color: var(--color-danger-default, #ff3d71);
+    font-size: 0.9rem;
+}

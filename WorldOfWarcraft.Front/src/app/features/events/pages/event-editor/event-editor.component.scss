@@ -1,0 +1,19 @@
+.event-editor {
+    max-width: 54rem;
+    margin: 0 auto;
+}
+
+.event-editor__title {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.event-editor__step {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+}
+
+.event-editor__step p {
+    margin: 0;
+}

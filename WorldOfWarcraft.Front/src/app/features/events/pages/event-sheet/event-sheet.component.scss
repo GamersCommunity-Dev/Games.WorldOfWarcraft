@@ -1,0 +1,92 @@
+.event-sheet__back {
+    margin-bottom: 1rem;
+}
+
+.event-sheet__layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.5rem;
+}
+
+.event-sheet__main {
+    display: grid;
+    flex: 999 1 38rem;
+    gap: 1.5rem;
+    min-width: 0;
+}
+
+.event-sheet__main nb-card,
+.event-sheet__side {
+    min-width: 0;
+    margin: 0;
+}
+
+.event-sheet__side {
+    flex: 1 1 18rem;
+}
+
+.event-sheet__kind {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.4rem;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.event-sheet__dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 0.2rem;
+}
+
+.event-sheet__title {
+    margin: 0 0 0.6rem;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.event-sheet__when {
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.event-sheet__when::first-letter {
+    text-transform: uppercase;
+}
+
+.event-sheet__meta {
+    margin: 0;
+}
+
+.event-sheet__description {
+    max-width: 68ch;
+    margin: 1rem 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.event-sheet__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+}
+
+.event-sheet__rosterHead {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.event-sheet__login {
+    display: grid;
+    gap: 1rem;
+}
+
+.event-sheet__login p {
+    margin: 0;
+}

@@ -18,7 +18,8 @@ namespace WorldOfWarcraft.Consumer.Services.Data;
 public class CharactersService(
     WorldOfWarcraftDbContext context,
     IOptions<AppSettings> settings,
-    ICharacterGuilds guilds)
+    ICharacterGuilds guilds,
+    IEventDepartures events)
     : GenericDataService<WorldOfWarcraftDbContext, Character>(context, "Characters")
 {
     private const int MaxCharactersPerPlayer = 50;
@@ -371,6 +372,7 @@ public class CharactersService(
         var character = await RequireOwnedCharacterAsync(message, ct);
 
         var leftGuilds = await guilds.StageRemovalAsync(character.Id, ct);
+        await events.StageCharactersRemovalAsync([character.Id], ct);
 
         var jobs = await Context.CharacterJobs.Where(j => j.IdCharacter == character.Id).ToListAsync(ct);
         Context.CharacterJobs.RemoveRange(jobs);
@@ -392,6 +394,7 @@ public class CharactersService(
         await Context.SaveChangesAsync(ct);
 
         await guilds.OnRemovedAsync(leftGuilds, character.IdPlayer, ct);
+        await events.OnSavedAsync(ct);
 
         return new CharacterDeleteResult
         {

@@ -1,0 +1,68 @@
+<header class="month-calendar__head">
+    <h2 class="month-calendar__title" aria-live="polite">{{ month() | date: "LLLL y" }}</h2>
+    <div class="month-calendar__nav">
+        <button nbButton ghost size="small" type="button" (click)="backToToday()">{{ labels().today }}</button>
+        <button nbButton ghost size="small" type="button" [attr.aria-label]="labels().previous" (click)="move(-1)">
+            <nb-icon icon="chevron-left-outline" />
+        </button>
+        <button nbButton ghost size="small" type="button" [attr.aria-label]="labels().next" (click)="move(1)">
+            <nb-icon icon="chevron-right-outline" />
+        </button>
+    </div>
+</header>
+
+<div class="month-calendar__grid" [attr.aria-busy]="busy() ? 'true' : null">
+    @for (day of weekdays(); track $index) {
+        <div class="month-calendar__weekday">{{ day.date | date: "EEE" }}</div>
+    }
+    @for (day of days(); track day.date.getTime()) {
+        <div
+            class="month-calendar__day"
+            [class.month-calendar__day--outside]="day.outside"
+            [class.month-calendar__day--today]="day.today"
+        >
+            <time class="month-calendar__number" [attr.datetime]="day.date | date: 'yyyy-MM-dd'">
+                {{ day.date.getDate() }}
+            </time>
+            @for (entry of day.entries; track entry.id) {
+                <a
+                    class="month-calendar__entry"
+                    [routerLink]="entry.link"
+                    [style.background]="entry.color"
+                    [title]="entry.title"
+                >
+                    <span class="month-calendar__entryTitle">
+                        <strong>{{ entry.date | date: "shortTime" }}</strong>
+                        {{ entry.title }}
+                    </span>
+                    @if (entry.tag) {
+                        <span class="month-calendar__tag">{{ entry.tag }}</span>
+                    }
+                </a>
+            }
+        </div>
+    }
+</div>
+
+<ul class="month-calendar__list" [attr.aria-busy]="busy() ? 'true' : null">
+    @for (entry of listed(); track entry.id) {
+        <li>
+            <a class="month-calendar__row" [routerLink]="entry.link" [style.border-left-color]="entry.color">
+                <span class="month-calendar__when">
+                    {{ entry.date | date: "EEEE d" }} · {{ entry.date | date: "shortTime" }}
+                </span>
+                <strong>{{ entry.title }}</strong>
+                @if (entry.detail) {
+                    <span class="month-calendar__detail">{{ entry.detail }}</span>
+                }
+                @if (entry.tag) {
+                    <span class="month-calendar__tag">{{ entry.tag }}</span>
+                }
+            </a>
+        </li>
+    } @empty {
+        @if (!busy()) {
+            <li>{{ labels().empty }}</li>
+        }
+    }
+</ul>

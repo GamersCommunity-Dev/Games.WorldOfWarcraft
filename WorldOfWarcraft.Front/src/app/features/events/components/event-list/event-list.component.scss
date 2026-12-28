@@ -1,0 +1,55 @@
+:host {
+    display: block;
+}
+
+.event-list {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.event-list__row {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.7rem 0.9rem;
+    border-left: 4px solid transparent;
+    border-radius: 0.5rem;
+    background: var(--gc-surface-2, #162033);
+    color: inherit;
+    text-decoration: none;
+}
+
+.event-list__row:hover {
+    color: inherit;
+    filter: brightness(1.2);
+}
+
+.event-list__row:focus-visible {
+    outline: 2px solid var(--gc-accent, currentColor);
+    outline-offset: 2px;
+}
+
+.event-list__title {
+    overflow-wrap: anywhere;
+}
+
+.event-list__when {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.event-list__when::first-letter {
+    text-transform: uppercase;
+}
+
+.event-list__signup {
+    color: #7ff5cb;
+    font-size: 0.85rem;
+}
+
+.event-list__empty {
+    font-size: 0.9rem;
+    opacity: 0.75;
+}

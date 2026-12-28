@@ -1,14 +1,21 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, resource, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { DecisionPromptComponent, SkeletonTextComponent } from "@gamerscommunity-dev/gc-ui";
 import { CreateSheetWallComponent } from "@shared/components/create-sheet-wall/create-sheet-wall.component";
 import { WOW_GAME_URL } from "@core/constants/game.constants";
 import { GameMembershipStore } from "@core/stores/game-membership.store";
+import { EventListComponent } from "@features/events/components/event-list/event-list.component";
+import { EventsService } from "@features/events/services/events.service";
 import { HomeLatestCharactersComponent } from "@features/home/components/home-latest-characters/home-latest-characters.component";
 import { HomeLatestGuildsComponent } from "@features/home/components/home-latest-guilds/home-latest-guilds.component";
 import { LfgChatComponent } from "@features/lfg/components/lfg-chat/lfg-chat.component";
 import { HomeFeedStore } from "@features/home/stores/home-feed.store";
 import { NbButtonModule, NbCardModule, NbIconModule } from "@nebular/theme";
+import { ResourceUtils } from "@shared/utils/resource.utils";
+import { firstValueFrom } from "rxjs";
+
+const EVENTS_SHOWN = 5;
+const EVENTS_DAYS = 30;
 
 @Component({
     standalone: true,
@@ -19,6 +26,7 @@ import { NbButtonModule, NbCardModule, NbIconModule } from "@nebular/theme";
         NbCardModule,
         NbIconModule,
         LfgChatComponent,
+        EventListComponent,
         HomeLatestCharactersComponent,
         HomeLatestGuildsComponent,
         CreateSheetWallComponent,
@@ -34,6 +42,22 @@ export class HomeContainerComponent {
     public readonly membership = inject(GameMembershipStore);
 
     public readonly foundGuildLink = `${WOW_GAME_URL}/guilds/new`;
+    public readonly eventsLink = `${WOW_GAME_URL}/events`;
+    public readonly noEvents = $localize`:@@wow.home.events.empty:No event planned in the next 30 days.`;
+
+    /** Next events the visitor may see. */
+    public readonly events = resource({
+        params: () => (this.membership.loading() ? undefined : { player: this.membership.playerPublicId() }),
+        loader: async () => {
+            const from = new Date();
+            const to = new Date(from.getTime() + EVENTS_DAYS * 86_400_000);
+            const events = await firstValueFrom(
+                this.eventsService.search({ from: from.toISOString(), to: to.toISOString() }),
+            );
+            return events.slice(0, EVENTS_SHOWN);
+        },
+    });
+    public readonly eventsPending = computed(() => ResourceUtils.isPending(this.events));
 
     /** Creating the sheet reloads the whole page, so the feed goes back to skeletons meanwhile. */
     public readonly feedLoading = computed(() => this.store.loading() || this.membership.creating());
@@ -49,6 +73,8 @@ export class HomeContainerComponent {
     public readonly wallHomeMessage = $localize`:@@wow.sheet.wall.homeMessage:Create your player profile to take part in the game community.`;
 
     public readonly optOut = signal(false);
+
+    private readonly eventsService = inject(EventsService);
 
     /** Answering closes the popup for this visit, whether or not the refusal was made permanent. */
     private readonly promptAnswered = signal(false);

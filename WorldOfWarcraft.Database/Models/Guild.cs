@@ -52,6 +52,8 @@ public partial class Guild : IKeyTable
 
     public int IdServer { get; set; }
 
+    public virtual ICollection<Event> Events { get; set; } = new List<Event>();
+
     public virtual ICollection<GuildLink> GuildLinks { get; set; } = new List<GuildLink>();
 
     public virtual ICollection<GuildMember> GuildMembers { get; set; } = new List<GuildMember>();

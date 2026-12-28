@@ -1,0 +1,82 @@
+:host {
+    display: block;
+}
+
+.event-roster {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1rem;
+}
+
+.event-roster__role {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+}
+
+.event-roster__roleName {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.event-roster__count {
+    font-weight: 400;
+    opacity: 0.8;
+}
+
+.event-roster__list {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.event-roster__player {
+    display: grid;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: var(--gc-surface-2, #162033);
+    color: inherit;
+    text-decoration: none;
+}
+
+.event-roster__player:hover {
+    color: inherit;
+    filter: brightness(1.2);
+}
+
+.event-roster__player:focus-visible {
+    outline: 2px solid var(--gc-accent, currentColor);
+    outline-offset: 2px;
+}
+
+.event-roster__player--viewer {
+    border-color: var(--gc-accent, currentColor);
+}
+
+.event-roster__spec {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.event-roster__free {
+    padding: 0.55rem 0.75rem;
+    border: 1px dashed color-mix(in srgb, currentColor 45%, transparent);
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.event-roster__waitTitle {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1rem;
+}
+
+.event-roster__wait {
+    margin: 0;
+    padding-left: 1.25rem;
+}

@@ -10,6 +10,23 @@
 
     <div class="wow-home__grid" [attr.aria-busy]="feedLoading() ? 'true' : null">
         <nb-card class="wow-home__rail">
+            <nb-card-header class="wow-home__head">
+                <span i18n="@@wow.home.events.label">Next events</span>
+                <a nbButton size="small" status="primary" [routerLink]="eventsLink">
+                    <nb-icon icon="calendar-outline" />
+                    <span i18n="@@wow.home.events.calendar">See the calendar</span>
+                </a>
+            </nb-card-header>
+            <nb-card-body>
+                @if (eventsPending()) {
+                    <gc-skeleton-text [lines]="4" />
+                } @else {
+                    <wow-event-list [events]="events.hasValue() ? events.value() : []" [emptyMessage]="noEvents" />
+                }
+            </nb-card-body>
+        </nb-card>
+
+        <nb-card class="wow-home__rail">
             <nb-card-header i18n="@@wow.home.characters.label">Latest characters</nb-card-header>
             <nb-card-body>
                 @if (feedLoading()) {

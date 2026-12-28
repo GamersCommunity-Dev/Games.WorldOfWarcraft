@@ -1,0 +1,106 @@
+.event-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 1.25rem;
+}
+
+.event-form__field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.4rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.event-form__field--wide,
+.event-form__footer {
+    grid-column: 1 / -1;
+}
+
+.event-form__field > label,
+.event-form__field > legend,
+.event-form__field > span {
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* A legend ignores the gap of its fieldset. */
+.event-form__field > legend {
+    margin-bottom: 0.4rem;
+}
+
+.event-form__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.event-form__places {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: 1rem;
+}
+
+.event-form__kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.event-form__choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 0.6rem;
+    cursor: pointer;
+}
+
+.event-form__choice:has(input:checked) {
+    border-color: var(--gc-accent, currentColor);
+    box-shadow: 0 0 0 1px var(--gc-accent, currentColor);
+}
+
+.event-form__choice:has(input:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* The whole tile is the control: the native radio stays for the keyboard and screen readers. */
+.event-form__choice input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.event-form__dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 0.2rem;
+}
+
+.event-form input,
+.event-form textarea {
+    color-scheme: dark;
+}
+
+.event-form__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.event-form__error {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--color-danger-default, #ff3d71);
+    font-size: 0.9rem;
+}

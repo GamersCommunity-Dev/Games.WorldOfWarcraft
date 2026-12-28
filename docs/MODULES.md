@@ -5,6 +5,7 @@
 | Player | players, characters, media, links | `ICharacterDirectory`: a character and its owner |
 | Guild | guilds, members, ranks, applications, wall posts, rosters | `ICharacterGuilds`: what happens to the guild when a character changes or is deleted. `IPlayerGuilds`: the same when a player deletes their account |
 | Ads | LFG and recruitment ads | `IGuildAds`: removes the ads of a guild. `IPlayerAds`: removes those of a player |
+| Events | in-game events, sign-ups | `IEventDepartures`: withdraws a character, a player or a guild that goes away, and tells the others |
 | Home and search | nothing | nothing |
 
 The guild module needs characters; a character needs no guild to exist.

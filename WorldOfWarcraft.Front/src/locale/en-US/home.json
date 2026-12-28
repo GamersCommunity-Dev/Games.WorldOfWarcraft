@@ -5,6 +5,11 @@
                 "empty": "No characters yet.",
                 "label": "Latest characters"
             },
+            "events": {
+                "calendar": "See the calendar",
+                "empty": "No event planned in the next 30 days.",
+                "label": "Next events"
+            },
             "guilds": {
                 "empty": "No guilds yet.",
                 "label": "Latest guilds"

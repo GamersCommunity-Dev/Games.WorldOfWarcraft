@@ -1,0 +1,53 @@
+import { EventSummaryDto } from "@features/events/dto/event-summary.dto";
+import { EventKind, eventKind } from "./event-kind";
+import { EventViewerSignup } from "./event-viewer-signup.model";
+
+export class EventSummary {
+    public constructor(
+        public publicId: string,
+        public title: string,
+        public kind: EventKind,
+        public begin: Date,
+        public end: Date,
+        public guildOnly: boolean,
+        public minimumIlvl: number,
+        public places: number,
+        public registeredCount: number,
+        public guildPublicId: string | null,
+        public guildName: string | null,
+        public organizerPseudo: string | null,
+        public organizerPlayerPublicId: string | null,
+        public viewerInGuild: boolean,
+        public viewerSignup: EventViewerSignup | null,
+    ) {}
+
+    public static fromDto(dto: EventSummaryDto): EventSummary {
+        return new EventSummary(
+            dto.publicId,
+            dto.title,
+            eventKind(dto.kind),
+            new Date(dto.begin),
+            new Date(dto.end),
+            dto.guildOnly,
+            dto.minimumIlvl,
+            dto.places,
+            dto.registeredCount,
+            dto.guildPublicId ?? null,
+            dto.guildName ?? null,
+            dto.organizerPseudo ?? null,
+            dto.organizerPlayerPublicId ?? null,
+            dto.viewerInGuild,
+            dto.viewerSignup ? EventViewerSignup.fromDto(dto.viewerSignup) : null,
+        );
+    }
+
+    public audienceLabel(): string {
+        return this.guildOnly
+            ? $localize`:@@wow.event.audience.guild:Guild members only`
+            : $localize`:@@wow.event.audience.open:Open to all`;
+    }
+
+    public hasStarted(): boolean {
+        return this.begin.getTime() <= Date.now();
+    }
+}
