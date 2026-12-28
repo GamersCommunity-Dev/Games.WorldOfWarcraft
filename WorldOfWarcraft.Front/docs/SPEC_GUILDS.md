@@ -62,7 +62,7 @@ Gouvernance de guilde, mur modéré par les officiers, board LFG avec filtres, e
 
 `GamePosts.Delete` est aussi ouvert aux modérateurs du site et du jeu. `LfgAds.Delete` leur est ouvert, ainsi qu'à l'auteur du message.
 
-Tchats publics : `LfgAds.Create` refuse un mot interdit, un lien vers un site inconnu ou un message répété (`MESSAGE_BLOCKED_WORD`, `MESSAGE_LINK`, `MESSAGE_REPEATED` ; listes dans `IMessageRules` de Core, complétées par la section de configuration `MessageRules`). `LfgAds.Report` envoie le message dans la file de signalements de la Platform. Un message supprimé par un modérateur reste dans le fil avec `isDeleted`, sans texte ni auteur ; supprimé par son auteur, il disparaît, et le délai entre deux messages court toujours.
+Tchats publics : `LfgAds.Create` refuse un mot interdit ou un lien vers un site inconnu (`MESSAGE_BLOCKED_WORD`, `MESSAGE_LINK` ; listes dans `IMessageRules` de Core, complétées par la section de configuration `MessageRules`). Le même message peut être reposté après l'attente de 3 minutes. `LfgAds.Report` envoie le message dans la file de signalements de la Platform. Un message supprimé par un modérateur reste dans le fil avec `isDeleted`, sans texte ni auteur ; supprimé par son auteur, il disparaît, et le délai entre deux messages court toujours.
 
 ## Matrice de permissions
 
