@@ -19,11 +19,11 @@ public sealed class GameStatsProvider(WorldOfWarcraftDbContext context) : IGameS
         var players = context.Players.AsNoTracking();
         var characters = context.Characters.AsNoTracking();
         var guilds = context.Guilds.AsNoTracking();
-        var ads = context.LfgAds.AsNoTracking();
+        var messages = context.LfgAds.AsNoTracking();
         var applications = context.GuildApplications.AsNoTracking();
 
         // A guild is active when something happened in it over the window: a change of its page, a new member,
-        // an application, an ad or a wall post.
+        // an application, a recruitment message or a wall post.
         var activeGuilds = await guilds.CountAsync(
             g => g.ModificationDate >= since
                  || g.GuildMembers.Any(m => m.CreationDate >= since)
@@ -32,14 +32,21 @@ public sealed class GameStatsProvider(WorldOfWarcraftDbContext context) : IGameS
                  || g.GamePosts.Any(p => p.CreationDate >= since),
             ct);
 
-        // A recruitment ad is answered when its guild received an application while the ad was up.
-        var recruitAds = ads.Where(a => a.Kind == LfgAdKinds.Recruitment && a.IdGuild != null && a.CreationDate >= since);
-        var recruitAdCount = await recruitAds.CountAsync(ct);
-        var answeredRecruitAds = await recruitAds.CountAsync(
-            a => applications.Any(app => app.IdGuild == a.IdGuild
-                                         && app.CreationDate >= a.CreationDate
-                                         && app.CreationDate <= a.ExpiresAt),
-            ct);
+        // LFG posts are chat messages, reposted every few minutes while someone is looking: none is an ad of its own.
+        // So the messages measure the traffic of the chats, and the need behind them is counted in players and guilds.
+        var recentMessages = messages.Where(m => m.CreationDate >= since);
+        var recruiting = recentMessages.Where(m => m.Kind == LfgAdKinds.Recruitment && m.IdGuild != null);
+        var recruitingGuilds = await recruiting.Select(m => m.IdGuild).Distinct().CountAsync(ct);
+
+        // A guild is answered when it received an application while one of its messages was in the chat, however
+        // many times it repeated itself.
+        var answeredGuilds = await recruiting
+            .Where(m => applications.Any(app => app.IdGuild == m.IdGuild
+                                                && app.CreationDate >= m.CreationDate
+                                                && app.CreationDate <= m.ExpiresAt))
+            .Select(m => m.IdGuild)
+            .Distinct()
+            .CountAsync(ct);
 
         var accepted = applications.Where(a => a.IdStatusNavigation.Entitled == GuildApplicationStatusCodes.Accepted);
 
@@ -49,8 +56,10 @@ public sealed class GameStatsProvider(WorldOfWarcraftDbContext context) : IGameS
             Count("characters", "Characters", "Personnages", await characters.CountAsync(ct), await characters.CountAsync(c => c.CreationDate >= since, ct)),
             Count("guilds", "Guilds", "Guildes", await guilds.CountAsync(ct), await guilds.CountAsync(g => g.CreationDate >= since, ct)),
             Count("guilds.active", "Active guilds (30 days)", "Guildes actives (30 jours)", activeGuilds),
-            Count("lfg.active", "Ads online", "Annonces en ligne", await ads.CountAsync(a => a.IsActive && a.ExpiresAt > now, ct), await ads.CountAsync(a => a.CreationDate >= since, ct)),
-            Percent("recruit.answered", "Recruitment ads with an application (30 days)", "Annonces de recrutement ayant reçu une candidature (30 jours)", answeredRecruitAds, recruitAdCount),
+            Count("lfg.messages", "Messages in the LFG and recruitment chats (30 days)", "Messages dans les tchats LFG et recrutement (30 jours)", await recentMessages.CountAsync(ct)),
+            Count("lfg.players", "Players who posted in the LFG chat (30 days)", "Joueurs ayant écrit dans le tchat LFG (30 jours)", await recentMessages.Where(m => m.Kind == LfgAdKinds.LookingForGroup).Select(m => m.IdPlayer).Distinct().CountAsync(ct)),
+            Count("recruit.guilds", "Guilds recruiting in the chat (30 days)", "Guildes recrutant dans le tchat (30 jours)", recruitingGuilds),
+            Percent("recruit.guilds.answered", "Recruiting guilds that received an application (30 days)", "Guildes qui recrutent ayant reçu une candidature (30 jours)", answeredGuilds, recruitingGuilds),
             Count("applications.accepted", "Accepted applications", "Candidatures acceptées", await accepted.CountAsync(ct), await accepted.CountAsync(a => a.ReviewedAt >= since, ct)),
         ];
     }

@@ -44,7 +44,7 @@ public class GameStatsProviderTests
     }
 
     [Fact]
-    public async Task Rates_recruitment_ads_by_the_applications_received_while_they_were_up()
+    public async Task Counts_reposted_messages_as_chat_traffic_and_rates_the_guilds_behind_them()
     {
         await using var context = CreateContext();
         context.GuildApplicationStatuses.AddRange(
@@ -54,7 +54,11 @@ public class GameStatsProviderTests
         context.LfgAds.AddRange(
             Ad(1, LfgAdKinds.Recruitment, guild: 1, created: Now.AddDays(-5), active: false),
             Ad(2, LfgAdKinds.Recruitment, guild: 2, created: Now.AddDays(-5), active: true),
-            Ad(3, LfgAdKinds.LookingForGroup, guild: null, created: Now.AddDays(-1), active: true));
+            Ad(3, LfgAdKinds.LookingForGroup, guild: null, created: Now.AddDays(-1), active: true),
+            Ad(4, LfgAdKinds.LookingForGroup, guild: null, created: Now.AddDays(-1).AddMinutes(5), active: true),
+            Ad(5, LfgAdKinds.Recruitment, guild: 2, created: Now.AddDays(-5).AddMinutes(5), active: true),
+            Ad(6, LfgAdKinds.Recruitment, guild: 2, created: Now.AddDays(-5).AddMinutes(10), active: true),
+            Ad(7, LfgAdKinds.LookingForGroup, guild: null, created: Old, active: false));
         context.GuildApplications.AddRange(
             Application(1, guild: 1, status: 2, created: Now.AddDays(-4), reviewed: Now.AddDays(-2)),
             Application(2, guild: 2, status: 1, created: Now.AddDays(-10), reviewed: null));
@@ -62,10 +66,11 @@ public class GameStatsProviderTests
 
         var stats = (await new GameStatsProvider(context).CollectAsync(Now)).ToDictionary(s => s.Key);
 
-        Assert.Equal(50, stats["recruit.answered"].Value);
-        Assert.Equal(GamersCommunity.Core.Stats.GameStatUnit.Percent, stats["recruit.answered"].Unit);
-        Assert.Equal(2, stats["lfg.active"].Value);
-        Assert.Equal(3, stats["lfg.active"].Last30Days);
+        Assert.Equal(6, stats["lfg.messages"].Value);
+        Assert.Equal(1, stats["lfg.players"].Value);
+        Assert.Equal(2, stats["recruit.guilds"].Value);
+        Assert.Equal(50, stats["recruit.guilds.answered"].Value);
+        Assert.Equal(GamersCommunity.Core.Stats.GameStatUnit.Percent, stats["recruit.guilds.answered"].Unit);
         Assert.Equal(1, stats["applications.accepted"].Value);
         Assert.Equal(1, stats["applications.accepted"].Last30Days);
     }
