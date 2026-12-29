@@ -18,7 +18,7 @@ import { GuildLinkDto, GuildLinkUpdateRequestDto } from "@features/guilds/dto/gu
 import { GuildLinkReorderRequestDto } from "@features/guilds/dto/guild-link-reorder-request.dto";
 import { GuildLinkCreateRequestDto } from "@features/guilds/dto/guild-link-create-request.dto";
 import { GuildSheetDto } from "@features/guilds/dto/guild-sheet.dto";
-import { PageCardDto } from "@features/link-cards/dto/page-card.dto";
+import { PageCardDto } from "@gamerscommunity-dev/gc-ui";
 import { PlayerLinkDto } from "@features/links/dto/player-link.dto";
 import { PlayerLinkReorderRequestDto } from "@features/links/dto/player-link-reorder-request.dto";
 import { PlayerLinkCreateRequestDto } from "@features/links/dto/player-link-create-request.dto";
@@ -592,11 +592,32 @@ export const handlers = [
     }),
     http.post(gatewayUrl(environment.apiUrl, "worldofwarcraft", "LinkCards", "actions", "Get"), async ({ request }) => {
         const { path } = (await request.json()) as { path: string };
+        const [, page, publicId] = path.split("/");
+        const guild = page === "guilds" ? guildSheetByPublicId(publicId, guildSheet) : null;
+        if (guild) {
+            return HttpResponse.json<PageCardDto>({
+                kind: { en: "Guild", fr: "Guilde" },
+                title: guild.entitled,
+                suffix: `#${guild.discriminator}`,
+                lineHtml: guild.sentence ?? undefined,
+                facts: [{ en: gameTerm(guild.serverName) }],
+            });
+        }
+        const event = page === "events" ? mockEventByPublicId(publicId)?.summary : null;
+        if (event) {
+            return HttpResponse.json<PageCardDto>({
+                kind: { en: "Event", fr: "Événement" },
+                title: event.title,
+                date: { at: event.begin, color: "#6b3fc4" },
+                counts: [{ icon: "dps", label: { en: "DPS" }, text: `${event.dpsCount} / ${event.dpsPlaces}` }],
+                facts: [],
+            });
+        }
         const sheet = playerSheetByPublicId(path.replace("/players/", ""), player);
         const main = characters.find((item) => item.playerPublicId === sheet?.publicId && item.main);
         return sheet
             ? HttpResponse.json<PageCardDto>({
-                  kind: { en: "Player sheet", fr: "Fiche joueur" },
+                  kind: { en: "Player sheet", fr: "Fiche de joueur" },
                   title: sheet.nickname,
                   suffix: `#${sheet.discriminator}`,
                   accent: classColor(main?.className),
