@@ -104,11 +104,8 @@ public class EventsService(
     private async Task<List<EventSummaryDto>> ListMineAsync(BusMessage message, CancellationToken ct)
     {
         var caller = await CallerAuth.RequirePlayerAsync<Player>(_context, message, ct);
-        var now = DateTime.UtcNow;
         return await EventViews.Summaries(
-                _context.Events.AsNoTracking()
-                    .Where(e => e.DateHourEnd > now
-                                && e.EventParticipants.Any(p => p.IdCharactersNavigation.IdPlayer == caller.Id))
+                EventViews.JoinedBy(_context, caller.Id, DateTime.UtcNow)
                     .OrderBy(e => e.DateHourBegin)
                     .ThenBy(e => e.Id)
                     .Take(MaxListed),

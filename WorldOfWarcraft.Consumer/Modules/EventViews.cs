@@ -16,6 +16,13 @@ internal static class EventViews
         events.Where(e => !e.GuildOnly
                           || e.IdGuildNavigation!.GuildMembers.Any(m => m.IdCharacterNavigation.IdPlayer == playerId));
 
+    /// <summary>
+    /// Events that are not over and that the player signed up for.
+    /// </summary>
+    public static IQueryable<Event> JoinedBy(WorldOfWarcraftDbContext context, int playerId, DateTime now) =>
+        context.Events.AsNoTracking().Where(e =>
+            e.DateHourEnd > now && e.EventParticipants.Any(p => p.IdCharactersNavigation.IdPlayer == playerId));
+
     public static IQueryable<EventSummaryDto> Summaries(IQueryable<Event> events, int? playerId) =>
         events.Select(e => new EventSummaryDto
         {
