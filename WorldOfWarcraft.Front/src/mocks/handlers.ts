@@ -2,6 +2,7 @@ import { createGatewayListHandler, gatewayUrl } from "@gamerscommunity-dev/gc-ms
 import { CharacterDto } from "@features/characters/dto/character.dto";
 import { CharacterListRequestDto } from "@features/characters/dto/character-list-request.dto";
 import { CharacterCreateRequestDto } from "@features/characters/dto/character-create-request.dto";
+import { classColor } from "@features/characters/models/class-colors";
 import { EventDto } from "@features/events/dto/event.dto";
 import { EventJoinRequestDto } from "@features/events/dto/event-join-request.dto";
 import { EventLeaveRequestDto } from "@features/events/dto/event-leave-request.dto";
@@ -17,11 +18,13 @@ import { GuildLinkDto, GuildLinkUpdateRequestDto } from "@features/guilds/dto/gu
 import { GuildLinkReorderRequestDto } from "@features/guilds/dto/guild-link-reorder-request.dto";
 import { GuildLinkCreateRequestDto } from "@features/guilds/dto/guild-link-create-request.dto";
 import { GuildSheetDto } from "@features/guilds/dto/guild-sheet.dto";
+import { PageCardDto } from "@features/link-cards/dto/page-card.dto";
 import { PlayerLinkDto } from "@features/links/dto/player-link.dto";
 import { PlayerLinkReorderRequestDto } from "@features/links/dto/player-link-reorder-request.dto";
 import { PlayerLinkCreateRequestDto } from "@features/links/dto/player-link-create-request.dto";
 import { PlayerMediaCreateRequestDto, PlayerMediaDto, PlayerMediaListRequestDto } from "@gamerscommunity-dev/gc-sdk";
 import { PlayerUpdateRequestDto } from "@features/players/dto/player-update-request.dto";
+import { gameTerm } from "@shared/pipes/game-term.pipe";
 import { http, HttpResponse } from "msw";
 import { environment } from "../environments/environment";
 import {
@@ -586,6 +589,22 @@ export const handlers = [
             characterCount: characters.length,
         });
         return sheet ? HttpResponse.json(sheet) : new HttpResponse(null, { status: 404 });
+    }),
+    http.post(gatewayUrl(environment.apiUrl, "worldofwarcraft", "LinkCards", "actions", "Get"), async ({ request }) => {
+        const { path } = (await request.json()) as { path: string };
+        const sheet = playerSheetByPublicId(path.replace("/players/", ""), player);
+        const main = characters.find((item) => item.playerPublicId === sheet?.publicId && item.main);
+        return sheet
+            ? HttpResponse.json<PageCardDto>({
+                  kind: { en: "Player sheet", fr: "Fiche joueur" },
+                  title: sheet.nickname,
+                  suffix: `#${sheet.discriminator}`,
+                  accent: classColor(main?.className),
+                  imageUrl: sheet.avatarUrl,
+                  line: main && { en: [main.pseudo, gameTerm(main.className)].join(" · ") },
+                  facts: main ? [{ en: `iLvl ${main.ilvl}` }] : [],
+              })
+            : new HttpResponse(null, { status: 404 });
     }),
     http.put(`${playersUrl}/:publicId`, async ({ request }) => {
         const body = (await request.json()) as PlayerUpdateRequestDto;

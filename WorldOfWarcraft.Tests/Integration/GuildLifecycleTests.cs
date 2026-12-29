@@ -44,6 +44,18 @@ public class GuildLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
     }
 
     [IntegrationFact]
+    public async Task A_visitor_reads_the_card_of_a_player()
+    {
+        var (caller, player) = await LoadPlayerAsync();
+        await CreateCharacterAsync(caller, "Thrall");
+
+        var card = await Consumer.SendAsync("LinkCards", "Get", new { path = $"/players/{player}" });
+
+        Assert.StartsWith("Thrall · Warrior · ", card.GetProperty("line").GetProperty("en").GetString(), StringComparison.Ordinal);
+        Assert.Equal("iLvl 600", card.GetProperty("facts")[0].GetProperty("en").GetString());
+    }
+
+    [IntegrationFact]
     public async Task Player_media_and_links_follow_their_lifecycle()
     {
         var (caller, player) = await LoadPlayerAsync();
