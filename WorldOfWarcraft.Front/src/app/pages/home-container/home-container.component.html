@@ -12,9 +12,18 @@
         <nb-card class="wow-home__rail">
             <nb-card-header class="wow-home__head">
                 <span i18n="@@wow.home.events.label">Next events</span>
-                <a nbButton size="small" status="primary" [routerLink]="eventsLink">
-                    <nb-icon icon="calendar-outline" />
-                    <span i18n="@@wow.home.events.calendar">See the calendar</span>
+                <a
+                    class="wow-home__add"
+                    nbButton
+                    size="tiny"
+                    status="primary"
+                    [routerLink]="eventsLink"
+                    nbTooltip="See the calendar"
+                    i18n-nbTooltip="@@wow.home.events.calendar"
+                    aria-label="See the calendar"
+                    i18n-aria-label="@@wow.home.events.calendar"
+                >
+                    <nb-icon icon="plus-outline" />
                 </a>
             </nb-card-header>
             <nb-card-body>
@@ -40,9 +49,18 @@
         <nb-card class="wow-home__rail">
             <nb-card-header class="wow-home__head">
                 <span i18n="@@wow.home.guilds.label">Latest guilds</span>
-                <a nbButton size="small" status="primary" [routerLink]="foundGuildLink">
+                <a
+                    class="wow-home__add"
+                    nbButton
+                    size="tiny"
+                    status="primary"
+                    [routerLink]="foundGuildLink"
+                    nbTooltip="Found a guild"
+                    i18n-nbTooltip="@@wow.guild.directory.found"
+                    aria-label="Found a guild"
+                    i18n-aria-label="@@wow.guild.directory.found"
+                >
                     <nb-icon icon="plus-outline" />
-                    <span i18n="@@wow.guild.directory.found">Found a guild</span>
                 </a>
             </nb-card-header>
             <nb-card-body>
