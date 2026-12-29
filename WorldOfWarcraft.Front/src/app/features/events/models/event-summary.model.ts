@@ -1,5 +1,7 @@
 import { EventSummaryDto } from "@features/events/dto/event-summary.dto";
 import { EventKind, eventKind } from "./event-kind";
+import { EVENT_ROLES, EventRole } from "./event-role";
+import { EventRoleCount } from "./event-role-count.model";
 import { EventViewerSignup } from "./event-viewer-signup.model";
 
 export class EventSummary {
@@ -13,6 +15,7 @@ export class EventSummary {
         public minimumIlvl: number,
         public places: number,
         public registeredCount: number,
+        public roles: EventRoleCount[],
         public guildPublicId: string | null,
         public guildName: string | null,
         public organizerPseudo: string | null,
@@ -32,6 +35,7 @@ export class EventSummary {
             dto.minimumIlvl,
             dto.places,
             dto.registeredCount,
+            roleCounts(dto),
             dto.guildPublicId ?? null,
             dto.guildName ?? null,
             dto.organizerPseudo ?? null,
@@ -50,4 +54,14 @@ export class EventSummary {
     public hasStarted(): boolean {
         return this.begin.getTime() <= Date.now();
     }
+}
+
+/** The roles the event has places for, in the usual order. */
+function roleCounts(dto: EventSummaryDto): EventRoleCount[] {
+    const counts: Record<EventRole, { places: number; registered: number }> = {
+        tank: { places: dto.tankPlaces, registered: dto.tankCount },
+        heal: { places: dto.healPlaces, registered: dto.healCount },
+        dps: { places: dto.dpsPlaces, registered: dto.dpsCount },
+    };
+    return EVENT_ROLES.map((role) => ({ ...role, ...counts[role.value] })).filter((role) => role.places > 0);
 }

@@ -35,6 +35,15 @@ internal static class EventViews
             MinimumIlvl = e.MinimumIlvl,
             Places = e.TankPlaces + e.HealPlaces + e.DpsPlaces,
             RegisteredCount = e.EventParticipants.Count(p => p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Registered),
+            TankPlaces = e.TankPlaces,
+            TankCount = e.EventParticipants.Count(p => p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Registered
+                                                       && p.IdDirectionNavigation.Entitled == DirectionCodes.Tank),
+            HealPlaces = e.HealPlaces,
+            HealCount = e.EventParticipants.Count(p => p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Registered
+                                                       && p.IdDirectionNavigation.Entitled == DirectionCodes.Heal),
+            DpsPlaces = e.DpsPlaces,
+            DpsCount = e.EventParticipants.Count(p => p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Registered
+                                                       && p.IdDirectionNavigation.Entitled == DirectionCodes.Dps),
             GuildPublicId = e.IdGuildNavigation != null ? e.IdGuildNavigation.PublicId : null,
             GuildName = e.IdGuildNavigation != null ? e.IdGuildNavigation.Entitled : null,
             OrganizerPseudo = e.IdOrganizerNavigation != null ? e.IdOrganizerNavigation.Pseudo : null,

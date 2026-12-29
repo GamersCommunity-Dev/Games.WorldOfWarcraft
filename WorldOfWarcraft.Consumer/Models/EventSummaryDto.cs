@@ -12,6 +12,13 @@ public class EventSummaryDto
     public int Places { get; init; }
     public int RegisteredCount { get; init; }
 
+    public int TankPlaces { get; init; }
+    public int TankCount { get; init; }
+    public int HealPlaces { get; init; }
+    public int HealCount { get; init; }
+    public int DpsPlaces { get; init; }
+    public int DpsCount { get; init; }
+
     public Guid? GuildPublicId { get; init; }
     public string? GuildName { get; init; }
 

@@ -10,6 +10,12 @@ export interface EventSummaryDto {
     minimumIlvl: number;
     places: number;
     registeredCount: number;
+    tankPlaces: number;
+    tankCount: number;
+    healPlaces: number;
+    healCount: number;
+    dpsPlaces: number;
+    dpsCount: number;
     guildPublicId?: string | null;
     guildName?: string | null;
     organizerPseudo?: string | null;
