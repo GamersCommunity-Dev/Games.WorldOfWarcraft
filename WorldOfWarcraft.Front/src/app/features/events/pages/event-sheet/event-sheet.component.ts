@@ -5,6 +5,7 @@ import {
     ConductDialogComponent,
     ConductReason,
     DecisionPromptComponent,
+    ShareButtonComponent,
     SkeletonTextComponent,
 } from "@gamerscommunity-dev/gc-ui";
 import { WOW_GAME_URL } from "@core/constants/game.constants";
@@ -33,6 +34,7 @@ import { firstValueFrom, Observable } from "rxjs";
         NbIconModule,
         ConductDialogComponent,
         DecisionPromptComponent,
+        ShareButtonComponent,
         SkeletonTextComponent,
         CreateSheetWallComponent,
         EventRosterComponent,
@@ -48,6 +50,7 @@ export class EventSheetComponent {
     protected readonly membership = inject(GameMembershipStore);
 
     protected readonly eventsLink = `${WOW_GAME_URL}/events`;
+    protected readonly sharePath = computed(() => `${WOW_GAME_URL}/events/${this.publicId()}`);
     protected readonly guildsLink = `${WOW_GAME_URL}/guilds`;
     protected readonly playersLink = `${WOW_GAME_URL}/players`;
     protected readonly sheetWallMessage = $localize`:@@wow.event.sheetWall:Create your player profile to sign up for events and organize your own.`;

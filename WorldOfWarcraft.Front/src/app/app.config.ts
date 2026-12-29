@@ -11,8 +11,9 @@ import { WOW_GAME_ID, WOW_GAME_URL } from "@core/constants/game.constants";
 import { PlayersService } from "@features/players/services/players.service";
 import { NbToastrModule } from "@nebular/theme";
 import { environment } from "../environments/environment";
-import { providePlaygroundUi } from "@gamerscommunity-dev/gc-playground/ui";
+import { providePlaygroundLinkCards, providePlaygroundUi } from "@gamerscommunity-dev/gc-playground/ui";
 import { routes } from "./app.routes";
+import { linkCards } from "./link-cards";
 
 export const appConfig: ApplicationConfig = {
     providers: [
@@ -36,6 +37,7 @@ export const appConfig: ApplicationConfig = {
         // App injects GameMembershipStore at root (session chip in the playground header).
         PlayersService,
         providePlaygroundUi("cosmic"),
+        providePlaygroundLinkCards({ title: "World of Warcraft", url: WOW_GAME_URL, cards: linkCards }),
         // The Platform shell provides the toasts once federated.
         importProvidersFrom(NbToastrModule.forRoot()),
     ],

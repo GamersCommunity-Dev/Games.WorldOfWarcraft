@@ -1,0 +1,16 @@
+{
+    "wow": {
+        "card": {
+            "event": "Événement",
+            "guild": "Guilde",
+            "guildOnly": "Événement de guilde",
+            "guildOnlyLine": "Réservé aux membres de la guilde.",
+            "ilvl": "iLvl {$ilvl}",
+            "members": {
+                "many": "{$count} membres",
+                "one": "1 membre"
+            },
+            "player": "Fiche de joueur"
+        }
+    }
+}
