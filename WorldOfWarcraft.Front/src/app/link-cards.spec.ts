@@ -30,7 +30,7 @@ describe("linkCards", () => {
         expect(linkCards.match(`/guilds/${ID}/other`)).toBeNull();
     });
 
-    it("sums up a guild with its crest and its presentation as plain text", async () => {
+    it("sums up a guild with its crest and the style of its presentation", async () => {
         const card = load(`/guilds/${ID}`);
         http.expectOne(`${API}/Guilds/${ID}`).flush({
             publicId: ID,
@@ -53,11 +53,46 @@ describe("linkCards", () => {
         });
 
         const { title, suffix, line, facts, visual } = await card;
-        expect([title, suffix, line]).toEqual(["Nightfall", "#1274", "Raids & keys"]);
+        expect([title, suffix]).toEqual(["Nightfall", "#1274"]);
+        expect(line).toEqual([{ text: "Raids " }, { text: "&", bold: true }, { text: " keys" }]);
         expect(facts).toEqual(["Tarren Mill", "PvE", "12 members"]);
         const urls = visual.kind === "layers" ? visual.layers.map((layer) => layer.url) : [];
         expect(urls[0]).toContain("/horde.png");
         expect(urls[4]).toContain("/emblems/05.png");
+    });
+
+    it("counts the players signed up for each role of an event", async () => {
+        const card = load(`/events/${ID}`);
+        http.expectOne(`${API}/Events/${ID}`).flush({
+            summary: {
+                publicId: ID,
+                title: "Heroic raid",
+                kind: "raid",
+                begin: "2027-01-06T19:30:00Z",
+                end: "2027-01-06T22:30:00Z",
+                guildOnly: false,
+                minimumIlvl: 0,
+                unlimited: false,
+                places: 18,
+                registeredCount: 12,
+                tankPlaces: 2,
+                tankCount: 2,
+                healPlaces: 4,
+                healCount: 3,
+                dpsPlaces: 12,
+                dpsCount: 7,
+                viewerInGuild: false,
+            },
+            description: "",
+            participants: [],
+        });
+
+        const roles = ((await card).facts ?? []).filter((fact) => typeof fact !== "string");
+        expect(roles.map(({ label, text }) => [label, text])).toEqual([
+            ["Tanks", "2 / 2"],
+            ["Healers", "3 / 4"],
+            ["DPS", "7 / 12"],
+        ]);
     });
 
     it("tells nothing about an event reserved for its guild", async () => {

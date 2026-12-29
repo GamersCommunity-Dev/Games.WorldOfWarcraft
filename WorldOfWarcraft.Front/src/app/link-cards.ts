@@ -9,8 +9,9 @@ import { guildOrientationLabel } from "@features/guilds/models/guild-orientation
 import { GuildsService } from "@features/guilds/services/guilds.service";
 import { PlayersService } from "@features/players/services/players.service";
 import { GC_ENVIRONMENT } from "@gamerscommunity-dev/gc-sdk";
-import { GameLinkCardMatch, GameLinkCards, richHtmlToLine } from "@gamerscommunity-dev/gc-ui";
+import { GameLinkCardMatch, GameLinkCards, richHtmlToParts } from "@gamerscommunity-dev/gc-ui";
 import { guildCrestLayers } from "@shared/components/guild-crest/guild-crest-layers";
+import { roleGlyphUrl } from "@shared/components/wow-icon/role-glyph-url";
 import { gameTerm } from "@shared/pipes/game-term.pipe";
 import { environment } from "environments/environment";
 import { firstValueFrom } from "rxjs";
@@ -78,7 +79,7 @@ async function guildCard(publicId: string): CardContent {
         title: guild.entitled,
         suffix: `#${guild.discriminator}`,
         visual: { kind: "layers", layers: guildCrestLayers(guild.crest) },
-        line: richHtmlToLine(guild.sentence) || undefined,
+        line: richHtmlToParts(guild.sentence),
         facts: [
             gameTerm(guild.serverName),
             guildOrientationLabel(guild.orientationName),
@@ -99,7 +100,16 @@ async function eventCard(publicId: string): CardContent {
             title: summary.title,
             visual: { kind: "date", date: summary.begin, color: summary.kind.color },
             line: when,
-            facts: [summary.kind.label, summary.attendanceLabel(), ...(summary.guildName ? [summary.guildName] : [])],
+            facts: [
+                ...summary.roles.map((role) => ({
+                    text: `${role.registered} / ${role.places}`,
+                    iconUrl: roleGlyphUrl(role.value),
+                    label: role.groupLabel,
+                })),
+                ...(summary.roles.length === 0 ? [summary.attendanceLabel()] : []),
+                summary.kind.label,
+                ...(summary.guildName ? [summary.guildName] : []),
+            ],
         };
     } catch (error) {
         // Nothing of the event may show, not even its title.

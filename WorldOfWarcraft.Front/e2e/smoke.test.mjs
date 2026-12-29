@@ -83,7 +83,10 @@ for (const locale of ["en-US", "fr-FR"]) {
 test("A sheet shares its card, its link and its image", async (t) => {
     const page = await open(t, "en-US/world-of-warcraft/search?type=guilds");
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
-    await page.getByRole("link", { name: /^Wilder Covenant/ }).first().click();
+    await page
+        .getByRole("link", { name: /^Wilder Covenant/ })
+        .first()
+        .click();
     await page.locator("wow-guild-hero").waitFor();
     const path = new URL(page.url()).pathname.replace("/en-US", "");
     await page.locator("wow-guild-hero").getByRole("button", { name: "Share", exact: true }).click();
