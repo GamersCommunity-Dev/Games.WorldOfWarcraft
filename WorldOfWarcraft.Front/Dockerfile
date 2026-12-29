@@ -30,7 +30,7 @@ ARG VERSION=
 LABEL org.opencontainers.image.title="gamerscommunity-worldofwarcraft-front" org.opencontainers.image.version="${VERSION}"
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 # The official image ships the njs module without loading it: it draws the guild crest images.
-COPY crest-image/crest-image.mjs /etc/nginx/njs/crest-image.mjs
+COPY crest-image/ /etc/nginx/njs/
 RUN sed -i '1i load_module modules/ngx_http_js_module.so;' /etc/nginx/nginx.conf && nginx -t
 COPY --from=build /site /usr/share/nginx/html
 # Read by the administration dashboard of the shell.

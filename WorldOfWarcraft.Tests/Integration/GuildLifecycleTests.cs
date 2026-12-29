@@ -97,6 +97,12 @@ public class GuildLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
         await Consumer.SendAsync("GuildApplications", "Review", new { publicId = application, accept = true }, leader);
         var sheet = await Consumer.SendAsync("Guilds", "Get", publicId: guild);
         Assert.Equal(2, sheet.GetProperty("memberCount").GetInt32());
+        await Consumer.SendAsync("Guilds", "Update", new { sentence = "<p><strong>One</strong> guild &amp; one ring</p>" }, leader, guild);
+        var card = await Consumer.SendAsync("LinkCards", "Get", new { path = $"/guilds/{guild}" });
+        Assert.Equal("Fellowship", card.GetProperty("title").GetString());
+        Assert.Equal("One guild & one ring", card.GetProperty("line").GetProperty("en").GetString());
+        Assert.Matches("^http.+/wow-crests/image/alliance-.+\\.png$", card.GetProperty("imageUrl").GetString());
+        Assert.Equal(["PvP", "2 membres"], card.GetProperty("facts").EnumerateArray().Skip(1).Select(f => f.EnumerateObject().Last().Value.GetString()));
         var found = await Consumer.SendAsync("Guilds", "Search", new
         {
             query = "Fellow",

@@ -9,10 +9,10 @@ export default {
         // Never reached: bypass answers every request.
         target: "http://localhost:4201",
         bypass: (request, response) => {
-            const svg = crestImage.draw(PARTS, request.url.split("?")[0].split("/").pop());
-            if (svg === null) return false;
-            response.setHeader("Content-Type", "image/svg+xml");
-            response.end(svg);
+            const drawn = crestImage.draw(PARTS, request.url.split("?")[0].split("/").pop());
+            if (drawn === null) return false;
+            response.setHeader("Content-Type", drawn.type);
+            response.end(drawn.body);
             return request.url;
         },
     },
