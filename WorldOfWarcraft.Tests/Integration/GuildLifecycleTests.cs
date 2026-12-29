@@ -152,6 +152,28 @@ public class GuildLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
         Assert.Contains("Conversations.DELETE_GUILD", await Consumer.PlatformCallsAsync());
     }
 
+    [IntegrationFact]
+    public async Task Guild_is_postable_once_whatever_the_ranks_of_the_characters()
+    {
+        var (leader, _) = await LoadPlayerAsync();
+        var (member, _) = await LoadPlayerAsync();
+        var founder = await CreateCharacterAsync(leader, "Founder");
+        var officer = await CreateCharacterAsync(leader, "Officer");
+        var plain = await CreateCharacterAsync(leader, "Plain");
+        var guild = Id(await Consumer.SendAsync("Guilds", "Create", new { entitled = "Several", founderCharacterPublicId = founder, orientation = "pvp" }, leader));
+        await JoinAsync(guild, officer, leader, leader);
+        await JoinAsync(guild, plain, leader, leader);
+        await Consumer.SendAsync("Guilds", "SetRank", new { guildPublicId = guild, characterPublicId = officer, rank = "officer" }, leader);
+        await JoinAsync(guild, await CreateCharacterAsync(member, "Member"), member, leader);
+
+        var postable = Assert.Single((await Consumer.SendAsync("Guilds", "ListPostable", caller: leader)).EnumerateArray());
+        Assert.Equal(guild, Id(postable));
+        Assert.Equal("leader", postable.GetProperty("rank").GetString());
+        await Consumer.SendAsync("LfgAds", "Create", new { body = "Need a healer", guildPublicId = guild }, leader);
+
+        Assert.Empty(Ids(await Consumer.SendAsync("Guilds", "ListPostable", caller: member)));
+    }
+
     /// <summary>
     /// The player leaves something in every table of the game, so that every foreign key is met on SQL Server.
     /// </summary>

@@ -298,13 +298,14 @@ public class GuildsService(
 
     /// <summary>
     /// Guilds the caller may publish a recruitment ad for, through any of their characters.
-    /// Drives the guild picker: the chat stays disabled until one of them is selected.
+    /// Drives the guild picker: the chat stays disabled until one of them is selected. A guild comes
+    /// once, with the highest rank the caller holds there, however many of their characters are in it.
     /// </summary>
     private async Task<List<PostableGuildDto>> ListPostableAsync(BusMessage message, CancellationToken ct)
     {
         var idKeycloak = CallerAuth.RequireKeycloakId(message);
 
-        return await _context.GuildMembers.AsNoTracking()
+        var memberships = await _context.GuildMembers.AsNoTracking()
             .Where(m => m.IdCharacterNavigation.IdPlayerNavigation.IdKeycloak == idKeycloak
                         && GuildRankCodes.CanPostAsGuild.Contains(m.IdGuildRankNavigation.Entitled))
             .Select(m => new PostableGuildDto
@@ -314,10 +315,13 @@ public class GuildsService(
                 Discriminator = m.IdGuildNavigation.Discriminator,
                 Rank = m.IdGuildRankNavigation.Entitled,
             })
-            .Distinct()
             .OrderBy(g => g.Entitled)
             .ThenBy(g => g.Discriminator)
             .ToListAsync(ct);
+
+        return [.. memberships
+            .GroupBy(g => g.PublicId)
+            .Select(guild => guild.MaxBy(g => GuildAuth.Weight(g.Rank))!)];
     }
 
     private async Task<GuildSheetDto> CreateAsync(BusMessage message, CancellationToken ct)
