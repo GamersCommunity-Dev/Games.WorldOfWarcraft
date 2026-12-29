@@ -17,6 +17,12 @@ describe("linkCards", () => {
         http = TestBed.inject(HttpTestingController);
     });
 
+    function answer(path: string, body: object, status = 200): void {
+        const request = http.expectOne(`${API}/LinkCards/actions/Get`);
+        expect(request.request.body).toEqual({ path });
+        request.flush(body, { status, statusText: "Any" });
+    }
+
     function load(path: string): ReturnType<GameLinkCardMatch["load"]> {
         const injector = createEnvironmentInjector(linkCards.providers, TestBed.inject(EnvironmentInjector));
         return runInInjectionContext(injector, () => linkCards.match(path)!.load());
@@ -32,10 +38,8 @@ describe("linkCards", () => {
 
     it("shows the card of a player as the server describes it", async () => {
         const card = load(`/players/${ID}`);
-        const request = http.expectOne(`${API}/LinkCards/actions/Get`);
-        expect(request.request.body).toEqual({ path: `/players/${ID}` });
-        request.flush({
-            kind: { en: "Player sheet", fr: "Fiche joueur" },
+        answer(`/players/${ID}`, {
+            kind: { en: "Player sheet", fr: "Fiche de joueur" },
             title: "Bari",
             suffix: "#0042",
             accent: "#c41e3a",
@@ -53,81 +57,53 @@ describe("linkCards", () => {
         });
     });
 
-    it("sums up a guild with its crest and the style of its presentation", async () => {
+    it("keeps the crest of a guild whole and the style of its presentation", async () => {
         const card = load(`/guilds/${ID}`);
-        http.expectOne(`${API}/Guilds/${ID}`).flush({
-            publicId: ID,
-            entitled: "Nightfall",
-            discriminator: "1274",
-            sentence: "<p>Raids <strong>&amp;</strong> keys</p>",
-            serverName: "tarren_mill",
-            orientationName: "pve",
-            crest: {
-                faction: "horde",
-                emblem: 5,
-                border: 1,
-                emblemColor: "#ffffff",
-                borderColor: "#000000",
-                backgroundColor: "#112233",
-            },
-            creationDate: "2026-12-01T00:00:00Z",
-            memberCount: 12,
-            members: [],
+        answer(`/guilds/${ID}`, {
+            kind: { en: "Guild" },
+            title: "Nightfall",
+            suffix: "#1274",
+            imageUrl: "https://wow.example/crest.png",
+            lineHtml: "<p>Raids <strong>&amp;</strong> keys</p>",
+            facts: [{ en: "12 members", fr: "12 membres" }],
         });
 
-        const { title, suffix, line, facts, visual } = await card;
-        expect([title, suffix]).toEqual(["Nightfall", "#1274"]);
+        const { line, facts, visual } = await card;
         expect(line).toEqual([{ text: "Raids " }, { text: "&", bold: true }, { text: " keys" }]);
-        expect(facts).toEqual(["Tarren Mill", "PvE", "12 members"]);
-        const urls = visual.kind === "layers" ? visual.layers.map((layer) => layer.url) : [];
-        expect(urls[0]).toContain("/horde.png");
-        expect(urls[4]).toContain("/emblems/05.png");
+        expect(facts).toEqual(["12 members"]);
+        expect(visual).toEqual({ kind: "image", url: "https://wow.example/crest.png", shape: "plain" });
     });
 
     it("counts the players signed up for each role of an event", async () => {
         const card = load(`/events/${ID}`);
-        http.expectOne(`${API}/Events/${ID}`).flush({
-            summary: {
-                publicId: ID,
-                title: "Heroic raid",
-                kind: "raid",
-                begin: "2027-01-06T19:30:00Z",
-                end: "2027-01-06T22:30:00Z",
-                guildOnly: false,
-                minimumIlvl: 0,
-                unlimited: false,
-                places: 18,
-                registeredCount: 12,
-                tankPlaces: 2,
-                tankCount: 2,
-                healPlaces: 4,
-                healCount: 3,
-                dpsPlaces: 12,
-                dpsCount: 7,
-                viewerInGuild: false,
-            },
-            description: "",
-            participants: [],
+        answer(`/events/${ID}`, {
+            kind: { en: "Event" },
+            title: "Heroic raid",
+            date: { at: "2027-01-06T19:30:00Z", color: "#6b3fc4" },
+            counts: [{ icon: "tank", label: { en: "Tanks" }, text: "2 / 2" }],
+            facts: [{ en: "Raid" }],
         });
 
-        const roles = ((await card).facts ?? []).filter((fact) => typeof fact !== "string");
-        expect(roles.map(({ label, text }) => [label, text])).toEqual([
-            ["Tanks", "2 / 2"],
-            ["Healers", "3 / 4"],
-            ["DPS", "7 / 12"],
-        ]);
+        const { facts, visual } = await card;
+        expect(visual).toEqual({ kind: "date", date: new Date("2027-01-06T19:30:00Z"), color: "#6b3fc4" });
+        expect(facts?.[0]).toEqual({
+            text: "2 / 2",
+            label: "Tanks",
+            iconUrl: jasmine.stringMatching(/^data:image\/svg/) as unknown as string,
+        });
+        expect(facts?.[1]).toBe("Raid");
     });
 
     it("tells nothing about an event reserved for its guild", async () => {
         const card = load(`/events/${ID}`);
-        http.expectOne(`${API}/Events/${ID}`).flush({}, { status: 403, statusText: "Forbidden" });
+        answer(`/events/${ID}`, {}, 403);
 
         expect((await card).state).toBe("locked");
     });
 
     it("lets the shell explain an event that no longer exists", async () => {
         const card = load(`/events/${ID}`);
-        http.expectOne(`${API}/Events/${ID}`).flush({}, { status: 404, statusText: "Not Found" });
+        answer(`/events/${ID}`, {}, 404);
 
         await expectAsync(card).toBeRejected();
     });

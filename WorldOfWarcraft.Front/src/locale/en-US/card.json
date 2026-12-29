@@ -5,11 +5,6 @@
             "guild": "Guild",
             "guildOnly": "Guild event",
             "guildOnlyLine": "Reserved for the members of the guild.",
-            "ilvl": "iLvl {$ilvl}",
-            "members": {
-                "many": "{$count} members",
-                "one": "1 member"
-            },
             "player": "Player sheet"
         }
     }

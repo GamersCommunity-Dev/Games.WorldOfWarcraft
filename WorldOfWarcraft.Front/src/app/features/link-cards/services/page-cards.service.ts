@@ -1,6 +1,5 @@
 import { Injectable } from "@angular/core";
-import { PageCardDto } from "@features/link-cards/dto/page-card.dto";
-import { PageCard } from "@features/link-cards/models/page-card.model";
+import { PageCard, PageCardDto } from "@gamerscommunity-dev/gc-ui";
 import { BaseService } from "@shared/services/base.service";
 import { Observable } from "rxjs";
 
