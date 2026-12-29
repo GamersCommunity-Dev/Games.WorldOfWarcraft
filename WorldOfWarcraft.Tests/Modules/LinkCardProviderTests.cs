@@ -3,6 +3,8 @@ using GamersCommunity.Core.LinkCards;
 using GamersCommunity.Core.Platform;
 using GamersCommunity.Core.Rabbit;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using WorldOfWarcraft.Consumer.Configuration;
 using WorldOfWarcraft.Consumer.Modules;
 using WorldOfWarcraft.Database.Context;
 using WorldOfWarcraft.Database.Models;
@@ -33,7 +35,7 @@ public class LinkCardProviderTests
         Assert.Equal("https://host/1.png", card.ImageUrl);
         Assert.Equal("Arthas · Death Knight · Tarren Mill", card.Line?["en"]);
         Assert.Equal(["iLvl 600", "Nightfall"], card.Facts.Select(f => f["en"]));
-        Assert.Equal("Fiche joueur", card.Kind["fr"]);
+        Assert.Equal("Fiche de joueur", card.Kind["fr"]);
     }
 
     [Fact]
@@ -62,7 +64,7 @@ public class LinkCardProviderTests
     }
 
     private static Task<GameLinkCard?> FindAsync(WorldOfWarcraftDbContext context, string path) =>
-        new LinkCardProvider(context).FindAsync(path, new BusMessage { Resource = "LinkCards", Action = "Get" });
+        new LinkCardProvider(context, Options.Create(new AppSettings { PublicAssetsUrl = "https://wow" })).FindAsync(path, new BusMessage { Resource = "LinkCards", Action = "Get" });
 
     private static WorldOfWarcraftDbContext CreateContext()
     {

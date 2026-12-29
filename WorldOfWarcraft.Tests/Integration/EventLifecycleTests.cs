@@ -36,6 +36,11 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
         Assert.Equal(1, summary.GetProperty("registeredCount").GetInt32());
         Assert.Equal((1, 1), (summary.GetProperty("dpsCount").GetInt32(), summary.GetProperty("dpsPlaces").GetInt32()));
         Assert.Equal((0, 0), (summary.GetProperty("tankCount").GetInt32(), summary.GetProperty("healCount").GetInt32()));
+        var card = await CardAsync(ev);
+        Assert.Equal("Tuesday raid", card.GetProperty("title").GetString());
+        Assert.Equal(summary.GetProperty("begin").GetDateTime(), card.GetProperty("date").GetProperty("at").GetDateTime());
+        var count = Assert.Single(card.GetProperty("counts").EnumerateArray());
+        Assert.Equal(("dps", "1 / 1"), (count.GetProperty("icon").GetString(), count.GetProperty("text").GetString()));
         Assert.Equal([ev], Ids(await Consumer.SendAsync("Events", "ListMine", caller: players[1].Caller)));
         Assert.Equal(("Inscrit", true), await AgendaAsync(players[0].Caller));
         Assert.Equal(("Liste d'attente, place 1", false), await AgendaAsync(players[1].Caller));
@@ -130,6 +135,9 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
         Assert.DoesNotContain(ev, Ids(await Consumer.SendAsync("Events", "Search", period, stranger)));
         Assert.DoesNotContain(ev, Ids(await Consumer.SendAsync("Events", "Search", period)));
         Assert.Equal("EVENT_GUILD_ONLY", await CodeAsync(() => GetAsync(ev)));
+        Assert.Equal("EVENT_GUILD_ONLY", await CodeAsync(() => CardAsync(ev)));
+        Assert.Equal("EVENT_GUILD_ONLY", await CodeAsync(() => CardAsync(ev, stranger)));
+        Assert.Equal("Tuesday raid", (await CardAsync(ev, member)).GetProperty("title").GetString());
         Assert.Equal("EVENT_GUILD_ONLY", await CodeAsync(() => SignUpAsync(ev, outsider, stranger)));
 
         await SignUpAsync(ev, joiner, member);
@@ -230,6 +238,9 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
     }
 
     private Task<JsonElement> GetAsync(Guid ev, Guid? caller = null) => Consumer.SendAsync("Events", "Get", null, caller, ev);
+
+    private Task<JsonElement> CardAsync(Guid ev, Guid? caller = null) =>
+        Consumer.SendAsync("LinkCards", "Get", new { path = $"/events/{ev}" }, caller);
 
     private Task<JsonElement> SignUpAsync(Guid ev, Guid character, Guid caller, string? role = "dps") =>
         Consumer.SendAsync("EventParticipants", "Join", new { eventPublicId = ev, characterPublicId = character, role }, caller);

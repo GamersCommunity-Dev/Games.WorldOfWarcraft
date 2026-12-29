@@ -1,12 +1,15 @@
-// Draws a guild crest as one self-contained SVG, so another app shows it with a plain <img> and knows nothing of tabards.
-// The address holds the whole crest: nothing is stored, and a changed crest gets another address.
+// Draws a guild crest as one self-contained image, so another app shows it with a plain <img> and knows nothing of
+// tabards. The address holds the whole crest: nothing is stored, and a changed crest gets another address.
 //   /wow-crests/image/<faction>-<emblem>-<colour>-<border>-<colour>-<background>.svg
+//   Same with .png, for Discord and the other sites that show no SVG.
 //
 // Runs in nginx (njs, see nginx.conf) and in the dev server (proxy.conf.mjs). njs has no destructuring nor spread.
 // The consumer writes the addresses (GuildCrestImage.cs); the layers match guild-crest.component.scss.
 import fs from "fs";
+import png from "./png.mjs";
 
-const NAME = /^(alliance|horde)-(\d{2,3})-([0-9a-f]{6})-(\d{2})-([0-9a-f]{6})-([0-9a-f]{6})\.svg$/;
+const NAME = /^(alliance|horde)-(\d{2,3})-([0-9a-f]{6})-(\d{2})-([0-9a-f]{6})-([0-9a-f]{6})\.(svg|png)$/;
+const SIZE = 250;
 
 function image(parts, file, box, filter) {
     const data = fs.readFileSync(`${parts}/${file}.png`).toString("base64");
@@ -27,25 +30,96 @@ function tint(id, colour, brightness) {
     );
 }
 
-/** SVG of the crest named like the address, or null when there is no such crest. `parts` is the wow-crests folder. */
+/** Artwork of the crest from back to front: where it goes, and the colour and the lift it takes. */
+function layers(crest) {
+    return [
+        { file: `frames/${crest[1]}`, x: 17, y: 17, width: 216, height: 216 },
+        { file: "frames/flag", x: 37, y: 47, width: 179, height: 210, id: "flag", colour: crest[6], brightness: 1.5 },
+        { file: "frames/hooks", x: 37, y: 49, width: 179, height: 32 },
+        {
+            file: `borders/${crest[4]}`,
+            x: 50,
+            y: 60,
+            width: 147,
+            height: 159,
+            id: "border",
+            colour: crest[5],
+            brightness: 2,
+        },
+        {
+            file: `emblems/${crest[2]}`,
+            x: 55,
+            y: 75,
+            width: 125,
+            height: 125,
+            id: "emblem",
+            colour: crest[3],
+            brightness: 1.75,
+        },
+    ];
+}
+
+function drawSvg(parts, crest) {
+    const stack = layers(crest);
+    const tints = stack.filter((layer) => layer.colour).map((layer) => tint(layer.id, layer.colour, layer.brightness));
+    const images = stack.map((layer) =>
+        image(
+            parts,
+            layer.file,
+            `x="${layer.x}" y="${layer.y}" width="${layer.width}" height="${layer.height}"`,
+            layer.id,
+        ),
+    );
+    return (
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">` +
+        `<defs>${tints.join("")}</defs>${images.join("")}</svg>`
+    );
+}
+
+/** The same drawing, pixel by pixel. */
+function drawPng(parts, crest) {
+    const canvas = Buffer.alloc(SIZE * SIZE * 4);
+    layers(crest).forEach((layer) => paint(canvas, layer, png.decode(fs.readFileSync(`${parts}/${layer.file}.png`))));
+    return png.encode(SIZE, canvas);
+}
+
+function paint(canvas, layer, art) {
+    const colour = parseInt(layer.colour || "ffffff", 16);
+    const lift = (layer.brightness || 1) / 255;
+    const lifts = [(colour >> 16) * lift, ((colour >> 8) & 255) * lift, (colour & 255) * lift];
+    const grey = art.channels < 3;
+    const opaque = art.channels % 2 === 1;
+    const width = Math.min(layer.width, SIZE - layer.x);
+    const height = Math.min(layer.height, SIZE - layer.y);
+
+    for (let y = 0; y < height; y++) {
+        const row = Math.floor((y * art.height) / layer.height) * art.width;
+        for (let x = 0; x < width; x++) {
+            const from = (row + Math.floor((x * art.width) / layer.width)) * art.channels;
+            const alpha = opaque ? 1 : art.data[from + art.channels - 1] / 255;
+            if (alpha === 0) continue;
+
+            const to = ((layer.y + y) * SIZE + layer.x + x) * 4;
+            const under = (canvas[to + 3] / 255) * (1 - alpha);
+            const total = alpha + under;
+            for (let c = 0; c < 3; c++) {
+                const ink = Math.min(255, art.data[from + (grey ? 0 : c)] * lifts[c]);
+                canvas[to + c] = Math.round((ink * alpha + canvas[to + c] * under) / total);
+            }
+            canvas[to + 3] = Math.round(total * 255);
+        }
+    }
+}
+
+/** Image of the crest named like the address, or null when there is no such crest. `parts` is the wow-crests folder. */
 function draw(parts, name) {
     const crest = NAME.exec(name);
     if (!crest) return null;
 
     try {
-        return (
-            `<svg xmlns="http://www.w3.org/2000/svg" width="250" height="250" viewBox="0 0 250 250"><defs>` +
-            tint("flag", crest[6], 1.5) +
-            tint("border", crest[5], 2) +
-            tint("emblem", crest[3], 1.75) +
-            `</defs>` +
-            image(parts, `frames/${crest[1]}`, `x="17" y="17" width="216" height="216"`) +
-            image(parts, "frames/flag", `x="37" y="47" width="179" height="210"`, "flag") +
-            image(parts, "frames/hooks", `x="37" y="49" width="179" height="32"`) +
-            image(parts, `borders/${crest[4]}`, `x="50" y="60" width="147" height="159"`, "border") +
-            image(parts, `emblems/${crest[2]}`, `x="55" y="75" width="125" height="125"`, "emblem") +
-            `</svg>`
-        );
+        return crest[7] === "png"
+            ? { type: "image/png", body: drawPng(parts, crest) }
+            : { type: "image/svg+xml", body: drawSvg(parts, crest) };
     } catch (error) {
         if (error.code === "ENOENT") return null;
         throw error;
@@ -54,13 +128,13 @@ function draw(parts, name) {
 
 /** nginx handler (js_content). */
 function serve(request) {
-    const svg = draw(request.variables.crest_parts, request.uri.split("/").pop());
-    if (svg === null) {
+    const drawn = draw(request.variables.crest_parts, request.uri.split("/").pop());
+    if (drawn === null) {
         request.return(404);
         return;
     }
-    request.headersOut["Content-Type"] = "image/svg+xml";
-    request.return(200, svg);
+    request.headersOut["Content-Type"] = drawn.type;
+    request.return(200, drawn.body);
 }
 
 export default { draw, serve };

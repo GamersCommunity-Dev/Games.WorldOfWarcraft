@@ -63,13 +63,20 @@ internal static class EventViews
                 .FirstOrDefault(),
         });
 
+    public static async Task<EventSummaryDto> GetSummaryAsync(WorldOfWarcraftDbContext context, Guid publicId, int? playerId, CancellationToken ct)
+    {
+        var one = context.Events.AsNoTracking().Where(e => e.PublicId == publicId);
+        return await Summaries(VisibleTo(one, playerId), playerId).FirstOrDefaultAsync(ct)
+            ?? (await one.AnyAsync(ct)
+                ? throw new ForbiddenException("EVENT_GUILD_ONLY", "This event is reserved to the members of the guild")
+                : throw new NotFoundException("EVENT_NOT_FOUND", "Event not found"));
+    }
+
     public static async Task<EventDto> GetAsync(WorldOfWarcraftDbContext context, Guid publicId, int? playerId, CancellationToken ct)
     {
         var ev = await context.Events.AsNoTracking().FirstOrDefaultAsync(e => e.PublicId == publicId, ct)
             ?? throw new NotFoundException("EVENT_NOT_FOUND", "Event not found");
-        var one = context.Events.AsNoTracking().Where(e => e.Id == ev.Id);
-        var summary = await Summaries(VisibleTo(one, playerId), playerId).FirstOrDefaultAsync(ct)
-            ?? throw new ForbiddenException("EVENT_GUILD_ONLY", "This event is reserved to the members of the guild");
+        var summary = await GetSummaryAsync(context, publicId, playerId, ct);
 
         return new EventDto
         {

@@ -9,12 +9,13 @@ namespace WorldOfWarcraft.Consumer.Integration;
 /// </summary>
 internal static class GuildCrestImage
 {
-    public static string Url(Guild guild, string assetsUrl, string? faction)
+    /// <param name="format"><c>svg</c>, or <c>png</c> for the other sites, which show no SVG.</param>
+    public static string Url(Guild guild, string assetsUrl, string? faction, string format = "svg")
     {
         var side = string.Equals(faction, "horde", StringComparison.OrdinalIgnoreCase) ? "horde" : "alliance";
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"{assetsUrl.TrimEnd('/')}/wow-crests/image/{side}-{guild.CrestEmblem:00}-{Hex(guild.CrestEmblemColor)}-{guild.CrestBorder:00}-{Hex(guild.CrestBorderColor)}-{Hex(guild.CrestBackgroundColor)}.svg");
+            $"{assetsUrl.TrimEnd('/')}/wow-crests/image/{side}-{guild.CrestEmblem:00}-{Hex(guild.CrestEmblemColor)}-{guild.CrestBorder:00}-{Hex(guild.CrestBorderColor)}-{Hex(guild.CrestBackgroundColor)}.{format}");
     }
 
     private static string Hex(string color) => color.TrimStart('#').ToLowerInvariant();
