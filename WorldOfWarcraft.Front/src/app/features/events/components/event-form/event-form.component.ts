@@ -3,7 +3,8 @@ import { FormsModule } from "@angular/forms";
 import { Character } from "@features/characters/models/character.model";
 import { EventSaveRequestDto } from "@features/events/dto/event-save-request.dto";
 import { eventErrorMessage } from "@features/events/models/event-error";
-import { EVENT_KIND_RAID, EVENT_KINDS } from "@features/events/models/event-kind";
+import { EVENT_KIND_OTHER, EVENT_KIND_RAID, EVENT_KINDS } from "@features/events/models/event-kind";
+import { EventRole } from "@features/events/models/event-role";
 import { GameEvent } from "@features/events/models/event.model";
 import { PostableGuild } from "@features/lfg/models/postable-guild.model";
 import { NbButtonModule, NbInputModule, NbSelectModule } from "@nebular/theme";
@@ -51,15 +52,19 @@ export class EventFormComponent {
 
     protected readonly title = linkedSignal(() => this.event()?.summary.title ?? "");
     protected readonly kind = linkedSignal(() => this.event()?.summary.kind.value ?? EVENT_KIND_RAID);
+    /** Neither a raid, nor keys, nor PvP: most likely a gathering that needs no roles. */
+    protected readonly casual = computed(() => this.kind() === EVENT_KIND_OTHER);
+
     protected readonly date = linkedSignal(() => toDateField(this.event()?.summary.begin));
     protected readonly beginTime = linkedSignal(() => toTimeField(this.event()?.summary.begin) || "20:30");
     protected readonly endTime = linkedSignal(() => toTimeField(this.event()?.summary.end) || "23:30");
     protected readonly description = linkedSignal(() => this.event()?.description ?? "");
     protected readonly guildOnly = linkedSignal(() => this.event()?.summary.guildOnly ?? false);
     protected readonly minimumIlvl = linkedSignal(() => this.event()?.summary.minimumIlvl ?? 0);
-    protected readonly tankPlaces = linkedSignal(() => this.event()?.places.tank ?? 2);
-    protected readonly healPlaces = linkedSignal(() => this.event()?.places.heal ?? 4);
-    protected readonly dpsPlaces = linkedSignal(() => this.event()?.places.dps ?? 14);
+    protected readonly unlimited = linkedSignal(() => this.event()?.summary.unlimited ?? this.casual());
+    protected readonly tankPlaces = linkedSignal(() => this.placesOf("tank", 2));
+    protected readonly healPlaces = linkedSignal(() => this.placesOf("heal", 4));
+    protected readonly dpsPlaces = linkedSignal(() => this.placesOf("dps", 14));
 
     /** `guild:` or `character:` followed by a public id. A guild officer most likely publishes for the guild. */
     protected readonly organizer = linkedSignal(() => {
@@ -86,8 +91,7 @@ export class EventFormComponent {
             this.title().trim().length > 0 &&
             this.period() !== null &&
             !this.inPast() &&
-            this.totalPlaces() >= 1 &&
-            this.totalPlaces() <= MAX_PLACES &&
+            (this.unlimited() || (this.totalPlaces() >= 1 && this.totalPlaces() <= MAX_PLACES)) &&
             (this.event() !== null || this.organizer() !== ""),
     );
 
@@ -106,10 +110,17 @@ export class EventFormComponent {
             end: period.end.toISOString(),
             guildOnly: this.forGuild() && this.guildOnly(),
             minimumIlvl: +this.minimumIlvl(),
-            tankPlaces: +this.tankPlaces(),
-            healPlaces: +this.healPlaces(),
-            dpsPlaces: +this.dpsPlaces(),
+            unlimited: this.unlimited(),
+            tankPlaces: this.unlimited() ? 0 : +this.tankPlaces(),
+            healPlaces: this.unlimited() ? 0 : +this.healPlaces(),
+            dpsPlaces: this.unlimited() ? 0 : +this.dpsPlaces(),
         });
+    }
+
+    /** An event without a limit has no places to start from. */
+    private placesOf(role: EventRole, usual: number): number {
+        const event = this.event();
+        return event && !event.summary.unlimited ? event.places[role] : usual;
     }
 
     private identity(): Pick<EventSaveRequestDto, "publicId" | "guildPublicId" | "organizerCharacterPublicId"> {

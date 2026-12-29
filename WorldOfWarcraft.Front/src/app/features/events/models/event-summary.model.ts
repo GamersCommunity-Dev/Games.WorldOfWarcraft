@@ -13,6 +13,7 @@ export class EventSummary {
         public end: Date,
         public guildOnly: boolean,
         public minimumIlvl: number,
+        public unlimited: boolean,
         public places: number,
         public registeredCount: number,
         public roles: EventRoleCount[],
@@ -33,6 +34,7 @@ export class EventSummary {
             new Date(dto.end),
             dto.guildOnly,
             dto.minimumIlvl,
+            dto.unlimited,
             dto.places,
             dto.registeredCount,
             roleCounts(dto),
@@ -49,6 +51,16 @@ export class EventSummary {
         return this.guildOnly
             ? $localize`:@@wow.event.audience.guild:Guild members only`
             : $localize`:@@wow.event.audience.open:Open to all`;
+    }
+
+    /** Players signed up, out of the places when there is a limit. */
+    public attendanceLabel(): string {
+        if (!this.unlimited) {
+            return `${this.registeredCount} / ${this.places}`;
+        }
+        return this.registeredCount === 1
+            ? $localize`:@@wow.event.attendance.one:1 signed up`
+            : $localize`:@@wow.event.attendance.many:${this.registeredCount}:count: signed up`;
     }
 
     public hasStarted(): boolean {

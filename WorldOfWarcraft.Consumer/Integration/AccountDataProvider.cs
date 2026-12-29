@@ -65,7 +65,7 @@ public sealed class AccountDataProvider(WorldOfWarcraftDbContext context, IPlaye
                 {
                     Event = e.IdEventNavigation.Entitled,
                     e.IdEventNavigation.DateHourBegin,
-                    Role = e.IdDirectionNavigation.Entitled,
+                    Role = e.IdDirectionNavigation != null ? e.IdDirectionNavigation.Entitled : null,
                     Status = e.IdStatusNavigation.Entitled,
                 }).ToList(),
                 OrganizedEvents = c.Events.Select(e => new { e.CreationDate, e.Entitled, e.Description, e.DateHourBegin }).ToList(),

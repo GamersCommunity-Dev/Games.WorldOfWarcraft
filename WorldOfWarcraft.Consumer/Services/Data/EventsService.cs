@@ -171,7 +171,9 @@ public class EventsService(
                 EventWrites.EnsureNotStarted(ev, now);
 
                 Apply(ev, request, now);
-                foreach (var role in DirectionCodes.All)
+                if (!ev.Unlimited && ev.EventParticipants.Any(p => p.IdDirection is null))
+                    throw new BadRequestException("EVENT_ROLES_MISSING", "Players are already signed up without a role");
+                foreach (var role in DirectionCodes.All.Where(_ => !ev.Unlimited))
                 {
                     if (EventSeats.Free(ev, ev.EventParticipants, role) < 0)
                         throw new BadRequestException("EVENT_PLACES_TAKEN", $"More players are already signed up as {role}");
@@ -179,6 +181,9 @@ public class EventsService(
 
                 if (ev.GuildOnly)
                     await EnsureOnlyMembersAsync(ev, ct);
+
+                foreach (var participant in ev.EventParticipants.Where(_ => ev.Unlimited))
+                    (participant.IdDirection, participant.IdDirectionNavigation) = (null, null);
 
                 var registered = await EventWrites.RequireStatusAsync(_context, EventParticipantStatusCodes.Registered, ct);
                 var gotPlace = EventSeats.Fill(ev, [.. ev.EventParticipants], registered, now);
@@ -285,7 +290,7 @@ public class EventsService(
         if (request.MinimumIlvl is < 0 or > MaxIlvl)
             throw new BadRequestException("EVENT_ILVL", "Invalid minimum item level");
         int[] places = [request.TankPlaces, request.HealPlaces, request.DpsPlaces];
-        if (places.Any(p => p is < 0 or > MaxPlaces) || places.Sum() is < 1 or > MaxPlaces)
+        if (!request.Unlimited && (places.Any(p => p is < 0 or > MaxPlaces) || places.Sum() is < 1 or > MaxPlaces))
             throw new BadRequestException("EVENT_PLACES", $"An event has 1 to {MaxPlaces} places");
         rules.EnsureAllowed($"{title}\n{description}", []);
 
@@ -296,9 +301,10 @@ public class EventsService(
         ev.DateHourEnd = end;
         ev.GuildOnly = request.GuildOnly;
         ev.MinimumIlvl = request.MinimumIlvl;
-        ev.TankPlaces = request.TankPlaces;
-        ev.HealPlaces = request.HealPlaces;
-        ev.DpsPlaces = request.DpsPlaces;
+        ev.Unlimited = request.Unlimited;
+        ev.TankPlaces = request.Unlimited ? 0 : request.TankPlaces;
+        ev.HealPlaces = request.Unlimited ? 0 : request.HealPlaces;
+        ev.DpsPlaces = request.Unlimited ? 0 : request.DpsPlaces;
         ev.ModificationDate = now;
     }
 

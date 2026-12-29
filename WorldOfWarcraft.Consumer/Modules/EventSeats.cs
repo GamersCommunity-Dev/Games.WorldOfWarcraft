@@ -17,11 +17,11 @@ public static class EventSeats
 
     public static int Free(Event ev, IEnumerable<EventParticipant> participants, string role) =>
         Capacity(ev, role) - participants.Count(p =>
-            p.IdDirectionNavigation.Entitled == role
+            p.IdDirectionNavigation?.Entitled == role
             && p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Registered);
 
     /// <summary>
-    /// Gives the free places to the first players waiting for each role.
+    /// Gives the free places to the first players waiting for each role, or a place to everyone when the event is unlimited.
     /// </summary>
     /// <returns>Those who got a place.</returns>
     public static List<EventParticipant> Fill(
@@ -30,15 +30,15 @@ public static class EventSeats
         EventParticipantStatus registered,
         DateTime now)
     {
-        var promoted = new List<EventParticipant>();
-        foreach (var role in DirectionCodes.All)
-        {
-            promoted.AddRange(participants
-                .Where(p => p.IdDirectionNavigation.Entitled == role
-                            && p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Waitlist)
-                .OrderBy(p => p.Id)
-                .Take(Math.Max(0, Free(ev, participants, role))));
-        }
+        var waiting = participants
+            .Where(p => p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Waitlist)
+            .OrderBy(p => p.Id)
+            .ToList();
+        var promoted = ev.Unlimited
+            ? waiting
+            : [.. DirectionCodes.All.SelectMany(role => waiting
+                .Where(p => p.IdDirectionNavigation?.Entitled == role)
+                .Take(Math.Max(0, Free(ev, participants, role))))];
 
         foreach (var participant in promoted)
         {

@@ -1,6 +1,10 @@
 {
     "wow": {
         "event": {
+            "attendance": {
+                "many": "{$count} inscrits",
+                "one": "1 inscrit"
+            },
             "audience": {
                 "guild": "Réservé à la guilde",
                 "open": "Ouvert à tous"
@@ -40,6 +44,7 @@
                 "outsiders": "Des joueurs extérieurs à la guilde sont déjà inscrits.",
                 "places": "Un événement compte entre 1 et 40 places au total.",
                 "placesTaken": "Il y a déjà plus de joueurs inscrits dans un des rôles.",
+                "rolesMissing": "Des joueurs sont déjà inscrits sans rôle : cet événement reste sans rôles.",
                 "started": "Cet événement a déjà commencé.",
                 "text": "Le titre ou la description contient un mot ou un lien qui n'est pas autorisé.",
                 "unknown": "Cela n'a pas fonctionné. Réessayez dans un instant."
@@ -56,6 +61,7 @@
                 "audienceAll": "Tout le monde",
                 "audienceGuild": "Les membres de la guilde",
                 "begin": "Commence à",
+                "byRole": "Par rôle",
                 "cancel": "Annuler",
                 "date": "Date",
                 "description": "Description (facultative)",
@@ -68,7 +74,9 @@
                 "places": "Places",
                 "publish": "Publier l'événement",
                 "save": "Enregistrer",
-                "title": "Titre"
+                "title": "Titre",
+                "unlimited": "Sans rôles ni limite",
+                "unlimitedHint": "Autant de joueurs que vous voulez : chacun s'inscrit avec un personnage, sans choisir de rôle."
             },
             "freePlaces": {
                 "many": "{$count} places libres",
@@ -100,6 +108,7 @@
                 "tanks": "Tanks"
             },
             "roster": "Inscrits",
+            "rosterEmpty": "Personne pour l'instant. Soyez le premier à vous inscrire.",
             "sheetWall": "Créez votre profil de joueur pour vous inscrire aux événements et organiser les vôtres.",
             "signup": {
                 "character": "Personnage",
@@ -123,6 +132,7 @@
                 "waitingTitle": "Vous êtes sur la liste d'attente"
             },
             "title": "Événements",
+            "unlimited": "Sans limite de places",
             "waitlist": "Liste d'attente"
         }
     }

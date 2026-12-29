@@ -112,49 +112,66 @@
 
     <fieldset class="event-form__field event-form__field--wide">
         <legend i18n="@@wow.event.form.places">Places</legend>
+        <div class="event-form__kinds">
+            <label class="event-form__choice">
+                <input type="radio" name="event-places" [checked]="!unlimited()" (change)="unlimited.set(false)" />
+                <span i18n="@@wow.event.form.byRole">By role</span>
+            </label>
+            <label class="event-form__choice">
+                <input type="radio" name="event-places" [checked]="unlimited()" (change)="unlimited.set(true)" />
+                <span i18n="@@wow.event.form.unlimited">No roles, no limit</span>
+            </label>
+        </div>
+        @if (unlimited()) {
+            <p class="event-form__hint" i18n="@@wow.event.form.unlimitedHint">
+                As many players as you like: each signs up with a character, without a role.
+            </p>
+        }
         <div class="event-form__places">
-            <div class="event-form__field">
-                <label for="event-tanks" i18n="@@wow.event.role.tanks">Tanks</label>
-                <input
-                    id="event-tanks"
-                    nbInput
-                    fullWidth
-                    type="number"
-                    min="0"
-                    [attr.max]="maxPlaces"
-                    [ngModel]="tankPlaces()"
-                    (ngModelChange)="tankPlaces.set($event)"
-                    [ngModelOptions]="{ standalone: true }"
-                />
-            </div>
-            <div class="event-form__field">
-                <label for="event-heals" i18n="@@wow.event.role.heals">Healers</label>
-                <input
-                    id="event-heals"
-                    nbInput
-                    fullWidth
-                    type="number"
-                    min="0"
-                    [attr.max]="maxPlaces"
-                    [ngModel]="healPlaces()"
-                    (ngModelChange)="healPlaces.set($event)"
-                    [ngModelOptions]="{ standalone: true }"
-                />
-            </div>
-            <div class="event-form__field">
-                <label for="event-dps" i18n="@@wow.event.role.dpsGroup">DPS</label>
-                <input
-                    id="event-dps"
-                    nbInput
-                    fullWidth
-                    type="number"
-                    min="0"
-                    [attr.max]="maxPlaces"
-                    [ngModel]="dpsPlaces()"
-                    (ngModelChange)="dpsPlaces.set($event)"
-                    [ngModelOptions]="{ standalone: true }"
-                />
-            </div>
+            @if (!unlimited()) {
+                <div class="event-form__field">
+                    <label for="event-tanks" i18n="@@wow.event.role.tanks">Tanks</label>
+                    <input
+                        id="event-tanks"
+                        nbInput
+                        fullWidth
+                        type="number"
+                        min="0"
+                        [attr.max]="maxPlaces"
+                        [ngModel]="tankPlaces()"
+                        (ngModelChange)="tankPlaces.set($event)"
+                        [ngModelOptions]="{ standalone: true }"
+                    />
+                </div>
+                <div class="event-form__field">
+                    <label for="event-heals" i18n="@@wow.event.role.heals">Healers</label>
+                    <input
+                        id="event-heals"
+                        nbInput
+                        fullWidth
+                        type="number"
+                        min="0"
+                        [attr.max]="maxPlaces"
+                        [ngModel]="healPlaces()"
+                        (ngModelChange)="healPlaces.set($event)"
+                        [ngModelOptions]="{ standalone: true }"
+                    />
+                </div>
+                <div class="event-form__field">
+                    <label for="event-dps" i18n="@@wow.event.role.dpsGroup">DPS</label>
+                    <input
+                        id="event-dps"
+                        nbInput
+                        fullWidth
+                        type="number"
+                        min="0"
+                        [attr.max]="maxPlaces"
+                        [ngModel]="dpsPlaces()"
+                        (ngModelChange)="dpsPlaces.set($event)"
+                        [ngModelOptions]="{ standalone: true }"
+                    />
+                </div>
+            }
             <div class="event-form__field">
                 <label for="event-ilvl" i18n="@@wow.event.form.ilvl">Minimum iLvl</label>
                 <input

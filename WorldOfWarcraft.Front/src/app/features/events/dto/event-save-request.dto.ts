@@ -10,6 +10,8 @@ export interface EventSaveRequestDto {
     end: string;
     guildOnly: boolean;
     minimumIlvl: number;
+    /** No role to pick and no limit: the places below are ignored. */
+    unlimited: boolean;
     tankPlaces: number;
     healPlaces: number;
     dpsPlaces: number;

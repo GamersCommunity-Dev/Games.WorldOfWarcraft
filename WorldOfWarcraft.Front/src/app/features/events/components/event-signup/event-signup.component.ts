@@ -68,7 +68,7 @@ export class EventSignupComponent {
     protected submit(): void {
         const characterPublicId = this.characterPublicId();
         const role = this.role();
-        if (characterPublicId && role && !this.tooLow() && !this.saving()) {
+        if (characterPublicId && (role || this.event().summary.unlimited) && !this.tooLow() && !this.saving()) {
             this.join.emit({ characterPublicId, role });
         }
     }

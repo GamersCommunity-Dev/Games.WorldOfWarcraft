@@ -170,6 +170,35 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
         Assert.False((await GetAsync(past)).GetProperty("summary").TryGetProperty("organizerPseudo", out _));
     }
 
+    [IntegrationFact]
+    public async Task Unlimited_event_takes_everyone_without_a_role()
+    {
+        var (host, _) = await LoadPlayerAsync();
+        var organizer = await CreateCharacterAsync(host, "Dancer");
+        var ev = EventId(await Consumer.SendAsync("Events", "Create", Form(organizer: organizer, dps: 1), host));
+        var callers = new List<Guid>();
+        for (var i = 0; i < 2; i++)
+        {
+            var (caller, _) = await LoadPlayerAsync();
+            callers.Add(caller);
+            await SignUpAsync(ev, await CreateCharacterAsync(caller, $"Guest{i}"), caller);
+        }
+
+        Assert.Equal(["registered", "waitlist"], Statuses(await GetAsync(ev)));
+
+        // Without a limit, nobody waits and the roles are forgotten.
+        await Consumer.SendAsync("Events", "Update", Form(ev, dps: 0, unlimited: true), host);
+        await SignUpAsync(ev, organizer, host, role: null);
+        var sheet = await GetAsync(ev);
+        Assert.Equal(["registered", "registered", "registered"], Statuses(sheet));
+        Assert.All(sheet.GetProperty("participants").EnumerateArray(), p => Assert.False(p.TryGetProperty("role", out _)));
+        Assert.True(sheet.GetProperty("summary").GetProperty("unlimited").GetBoolean());
+        Assert.Equal(0, sheet.GetProperty("summary").GetProperty("places").GetInt32());
+        Assert.Equal(("Inscrit", true), await AgendaAsync(callers[1]));
+
+        Assert.Equal("EVENT_ROLES_MISSING", await CodeAsync(() => Consumer.SendAsync("Events", "Update", Form(ev, dps: 5), host)));
+    }
+
     private static object Form(
         Guid publicId = default,
         Guid? organizer = null,
@@ -177,7 +206,8 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
         int dps = 2,
         int ilvl = 0,
         bool guildOnly = false,
-        DateTime? begin = null)
+        DateTime? begin = null,
+        bool unlimited = false)
     {
         var start = begin ?? DateTime.UtcNow.AddDays(2);
         return new
@@ -192,6 +222,7 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
             end = start.AddHours(3),
             guildOnly,
             minimumIlvl = ilvl,
+            unlimited,
             tankPlaces = 0,
             healPlaces = 0,
             dpsPlaces = dps,
@@ -200,7 +231,7 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
 
     private Task<JsonElement> GetAsync(Guid ev, Guid? caller = null) => Consumer.SendAsync("Events", "Get", null, caller, ev);
 
-    private Task<JsonElement> SignUpAsync(Guid ev, Guid character, Guid caller, string role = "dps") =>
+    private Task<JsonElement> SignUpAsync(Guid ev, Guid character, Guid caller, string? role = "dps") =>
         Consumer.SendAsync("EventParticipants", "Join", new { eventPublicId = ev, characterPublicId = character, role }, caller);
 
     /// <summary>

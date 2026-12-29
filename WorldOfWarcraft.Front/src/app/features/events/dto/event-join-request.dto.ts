@@ -1,5 +1,6 @@
 export interface EventJoinRequestDto {
     eventPublicId: string;
     characterPublicId: string;
-    role: string;
+    /** Null when the event is unlimited. */
+    role: string | null;
 }

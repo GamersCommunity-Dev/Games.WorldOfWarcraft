@@ -14,8 +14,7 @@
                     <span class="event-list__signup">{{ signup.statusLabel() }} · {{ signup.asLabel() }}</span>
                 } @else {
                     <span class="event-list__when">
-                        {{ event.guildName ?? event.organizerPseudo }} · {{ event.registeredCount }} /
-                        {{ event.places }}
+                        {{ event.guildName ?? event.organizerPseudo }} · {{ event.attendanceLabel() }}
                     </span>
                 }
                 <span class="event-list__roles">
@@ -24,6 +23,9 @@
                             <wow-icon kind="role" [slug]="role.value" [label]="role.groupLabel" [size]="16" />
                             {{ role.registered }} / {{ role.places }}
                         </span>
+                    }
+                    @if (event.unlimited) {
+                        <span class="event-list__role" i18n="@@wow.event.unlimited">No limit of places</span>
                     }
                 </span>
             </a>

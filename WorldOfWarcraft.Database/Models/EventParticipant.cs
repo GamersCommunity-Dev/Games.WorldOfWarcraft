@@ -15,9 +15,9 @@ public partial class EventParticipant : IKeyTable
     public int IdStatus { get; set; }
 
     /// <summary>
-    /// Role the character takes for this event, which may differ from its usual one.
+    /// Role the character takes for this event, which may differ from its usual one. Null when the event is unlimited.
     /// </summary>
-    public int IdDirection { get; set; }
+    public int? IdDirection { get; set; }
 
     public int IdCharacters { get; set; }
 
@@ -27,7 +27,7 @@ public partial class EventParticipant : IKeyTable
 
     public virtual Event IdEventNavigation { get; set; } = null!;
 
-    public virtual Direction IdDirectionNavigation { get; set; } = null!;
+    public virtual Direction? IdDirectionNavigation { get; set; }
 
     public virtual EventParticipantStatus IdStatusNavigation { get; set; } = null!;
 }

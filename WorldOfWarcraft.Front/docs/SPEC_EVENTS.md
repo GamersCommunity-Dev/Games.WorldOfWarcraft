@@ -23,6 +23,9 @@ Rules:
   their guild, for everyone or for members only. They manage a guild event together; the organizer manages any other one.
 - A player signs up with one character and one role. Places are counted by role. A character under the minimum item level
   is refused.
+- An event can also go without roles and without a limit of places (a guild party, a gathering in Stormwind): a player
+  then signs up with a character only. Switching an event to this mode seats its waiting list and forgets the roles; it
+  cannot get roles back while players are signed up without one.
 - When a role is full, the player joins its waiting list. The first in line takes the freed place, without any action.
 - Players who signed up are notified when the event changes or is cancelled, and when they get a place.
 - Nobody signs up, withdraws or edits once the event has started.

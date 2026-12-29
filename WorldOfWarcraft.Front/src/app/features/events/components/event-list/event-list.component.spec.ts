@@ -5,6 +5,20 @@ import { EventSummary } from "@features/events/models/event-summary.model";
 import { EventListComponent } from "./event-list.component";
 
 describe("EventListComponent", () => {
+    it("counts the players of an unlimited event without places", () => {
+        TestBed.configureTestingModule({ providers: [provideRouter([])] });
+        const fixture = TestBed.createComponent(EventListComponent);
+        const now = new Date().toISOString();
+        const dto = { publicId: "dance", title: "Dance", kind: "other", begin: now, end: now, guildName: "Nightfall" };
+        const summary = { ...dto, unlimited: true, places: 0, registeredCount: 5 } as EventSummaryDto;
+        fixture.componentRef.setInput("events", [EventSummary.fromDto(summary)]);
+        fixture.componentRef.setInput("emptyMessage", "None");
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.textContent).toContain("Nightfall · 5 signed up");
+        expect(fixture.nativeElement.textContent).toContain("No limit of places");
+    });
+
     it("shows the players signed up in each role that has places", () => {
         TestBed.configureTestingModule({ providers: [provideRouter([])] });
         const fixture = TestBed.createComponent(EventListComponent);

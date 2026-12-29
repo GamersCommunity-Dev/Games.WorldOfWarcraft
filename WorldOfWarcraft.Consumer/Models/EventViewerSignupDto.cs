@@ -7,6 +7,9 @@ public sealed class EventViewerSignupDto
 {
     public Guid CharacterPublicId { get; init; }
     public string CharacterPseudo { get; init; } = "";
-    public string Role { get; init; } = "";
+
+    /// <summary>Null when the event is unlimited.</summary>
+    public string? Role { get; init; }
+
     public string Status { get; init; } = "";
 }

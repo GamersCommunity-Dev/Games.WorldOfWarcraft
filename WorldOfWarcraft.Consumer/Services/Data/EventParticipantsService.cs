@@ -54,9 +54,11 @@ public class EventParticipantsService(
             async () =>
             {
                 var now = DateTime.UtcNow;
-                var role = await _context.Directions.FirstOrDefaultAsync(d => d.Entitled == request.Role, ct)
-                    ?? throw new BadRequestException("EVENT_ROLE", $"Unknown role '{request.Role}'");
                 var ev = await EventWrites.LoadAsync(_context, request.EventPublicId, ct);
+                var role = ev.Unlimited
+                    ? null
+                    : await _context.Directions.FirstOrDefaultAsync(d => d.Entitled == request.Role, ct)
+                        ?? throw new BadRequestException("EVENT_ROLE", $"Unknown role '{request.Role}'");
 
                 if (ev.GuildOnly && !await _context.GuildMembers.AsNoTracking()
                         .AnyAsync(m => m.IdGuild == ev.IdGuild && m.IdCharacter == character.Id, ct))
@@ -66,12 +68,12 @@ public class EventParticipantsService(
                     throw new BadRequestException("EVENT_ALREADY_JOINED", "You already signed up for this event");
                 if (character.Ilvl < ev.MinimumIlvl)
                     throw new BadRequestException("EVENT_ILVL_TOO_LOW", $"This event needs item level {ev.MinimumIlvl}");
-                if (EventSeats.Capacity(ev, role.Entitled) == 0)
+                if (role is not null && EventSeats.Capacity(ev, role.Entitled) == 0)
                     throw new BadRequestException("EVENT_ROLE_CLOSED", "This event has no place for this role");
 
                 var status = await EventWrites.RequireStatusAsync(
                     _context,
-                    EventSeats.Free(ev, ev.EventParticipants, role.Entitled) > 0
+                    role is null || EventSeats.Free(ev, ev.EventParticipants, role.Entitled) > 0
                         ? EventParticipantStatusCodes.Registered
                         : EventParticipantStatusCodes.Waitlist,
                     ct);
@@ -80,7 +82,7 @@ public class EventParticipantsService(
                     PublicId = Guid.NewGuid(),
                     IdEvent = ev.Id,
                     IdCharacters = character.Id,
-                    IdDirection = role.Id,
+                    IdDirection = role?.Id,
                     IdStatus = status.Id,
                     CreationDate = now,
                     ModificationDate = now,

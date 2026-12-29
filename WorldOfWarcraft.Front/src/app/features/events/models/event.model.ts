@@ -23,7 +23,12 @@ export class GameEvent {
     }
 
     public registered(role: EventRole): EventParticipant[] {
-        return this.participants.filter((participant) => participant.role === role && !participant.isWaiting());
+        return this.attendees().filter((participant) => participant.role === role);
+    }
+
+    /** Everyone who has a place, in the order they signed up. */
+    public attendees(): EventParticipant[] {
+        return this.participants.filter((participant) => !participant.isWaiting());
     }
 
     public waiting(): EventParticipant[] {

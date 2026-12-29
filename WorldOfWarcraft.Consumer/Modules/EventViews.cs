@@ -33,17 +33,18 @@ internal static class EventViews
             End = e.DateHourEnd,
             GuildOnly = e.GuildOnly,
             MinimumIlvl = e.MinimumIlvl,
+            Unlimited = e.Unlimited,
             Places = e.TankPlaces + e.HealPlaces + e.DpsPlaces,
             RegisteredCount = e.EventParticipants.Count(p => p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Registered),
             TankPlaces = e.TankPlaces,
             TankCount = e.EventParticipants.Count(p => p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Registered
-                                                       && p.IdDirectionNavigation.Entitled == DirectionCodes.Tank),
+                                                       && p.IdDirectionNavigation!.Entitled == DirectionCodes.Tank),
             HealPlaces = e.HealPlaces,
             HealCount = e.EventParticipants.Count(p => p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Registered
-                                                       && p.IdDirectionNavigation.Entitled == DirectionCodes.Heal),
+                                                       && p.IdDirectionNavigation!.Entitled == DirectionCodes.Heal),
             DpsPlaces = e.DpsPlaces,
             DpsCount = e.EventParticipants.Count(p => p.IdStatusNavigation.Entitled == EventParticipantStatusCodes.Registered
-                                                       && p.IdDirectionNavigation.Entitled == DirectionCodes.Dps),
+                                                       && p.IdDirectionNavigation!.Entitled == DirectionCodes.Dps),
             GuildPublicId = e.IdGuildNavigation != null ? e.IdGuildNavigation.PublicId : null,
             GuildName = e.IdGuildNavigation != null ? e.IdGuildNavigation.Entitled : null,
             OrganizerPseudo = e.IdOrganizerNavigation != null ? e.IdOrganizerNavigation.Pseudo : null,
@@ -56,7 +57,7 @@ internal static class EventViews
                 {
                     CharacterPublicId = p.IdCharactersNavigation.PublicId,
                     CharacterPseudo = p.IdCharactersNavigation.Pseudo,
-                    Role = p.IdDirectionNavigation.Entitled,
+                    Role = p.IdDirectionNavigation != null ? p.IdDirectionNavigation.Entitled : null,
                     Status = p.IdStatusNavigation.Entitled,
                 })
                 .FirstOrDefault(),
@@ -93,7 +94,7 @@ internal static class EventViews
                         ? p.IdCharactersNavigation.IdMainSpecializationClassNavigation.IdSpecializationNavigation.Entitled
                         : null,
                     PlayerPublicId = p.IdCharactersNavigation.IdPlayerNavigation.PublicId,
-                    Role = p.IdDirectionNavigation.Entitled,
+                    Role = p.IdDirectionNavigation != null ? p.IdDirectionNavigation.Entitled : null,
                     Status = p.IdStatusNavigation.Entitled,
                 })
                 .ToListAsync(ct),

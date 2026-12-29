@@ -8,6 +8,8 @@ export interface EventSummaryDto {
     end: string;
     guildOnly: boolean;
     minimumIlvl: number;
+    /** No role to pick and no limit: every count of places is 0. */
+    unlimited: boolean;
     places: number;
     registeredCount: number;
     tankPlaces: number;

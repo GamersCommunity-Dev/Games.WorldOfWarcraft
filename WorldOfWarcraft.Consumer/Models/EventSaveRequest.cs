@@ -24,6 +24,10 @@ public sealed class EventSaveRequest
     public DateTime End { get; init; }
     public bool GuildOnly { get; init; }
     public int MinimumIlvl { get; init; }
+
+    /// <summary>No role to pick and no limit of places: the places below are ignored.</summary>
+    public bool Unlimited { get; init; }
+
     public int TankPlaces { get; init; }
     public int HealPlaces { get; init; }
     public int DpsPlaces { get; init; }

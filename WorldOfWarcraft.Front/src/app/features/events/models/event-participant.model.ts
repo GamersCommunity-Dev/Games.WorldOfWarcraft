@@ -10,7 +10,7 @@ export class EventParticipant {
         public className: string | null,
         public specializationName: string | null,
         public playerPublicId: string,
-        public role: string,
+        public role: string | null,
         public status: string,
     ) {}
 
@@ -26,7 +26,7 @@ export class EventParticipant {
             dto.className ?? null,
             dto.specializationName ?? null,
             dto.playerPublicId,
-            dto.role,
+            dto.role ?? null,
             dto.status,
         );
     }
