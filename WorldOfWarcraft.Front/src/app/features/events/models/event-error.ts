@@ -25,6 +25,8 @@ export function eventErrorMessage(code: string): string {
             return $localize`:@@wow.event.error.places:An event has between 1 and 40 places in total.`;
         case "EVENT_PLACES_TAKEN":
             return $localize`:@@wow.event.error.placesTaken:More players are already signed up for one of the roles.`;
+        case "EVENT_ROLES_MISSING":
+            return $localize`:@@wow.event.error.rolesMissing:Players are already signed up without a role: this event keeps going without roles.`;
         case "EVENT_HAS_OUTSIDERS":
             return $localize`:@@wow.event.error.outsiders:Players from outside the guild are already signed up.`;
         case "EVENT_LIMIT":

@@ -380,6 +380,9 @@ namespace WorldOfWarcraft.Database.Migrations
                     b.Property<int>("TankPlaces")
                         .HasColumnType("int");
 
+                    b.Property<bool>("Unlimited")
+                        .HasColumnType("bit");
+
                     b.HasKey("Id")
                         .HasName("PK_Event");
 
@@ -411,7 +414,7 @@ namespace WorldOfWarcraft.Database.Migrations
                     b.Property<int>("IdCharacters")
                         .HasColumnType("int");
 
-                    b.Property<int>("IdDirection")
+                    b.Property<int?>("IdDirection")
                         .HasColumnType("int");
 
                     b.Property<int>("IdEvent")
@@ -1784,7 +1787,6 @@ namespace WorldOfWarcraft.Database.Migrations
                     b.HasOne("WorldOfWarcraft.Database.Models.Direction", "IdDirectionNavigation")
                         .WithMany()
                         .HasForeignKey("IdDirection")
-                        .IsRequired()
                         .HasConstraintName("FK_EventParticipant_Direction");
 
                     b.HasOne("WorldOfWarcraft.Database.Models.Event", "IdEventNavigation")

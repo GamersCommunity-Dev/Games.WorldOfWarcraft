@@ -40,6 +40,10 @@
                             } @else {
                                 <span i18n="@@wow.event.organizerGone">a player who left</span>
                             }
+                            @if (sheet.summary.unlimited) {
+                                ·
+                                <span i18n="@@wow.event.unlimited">No limit of places</span>
+                            }
                             @if (sheet.summary.minimumIlvl > 0) {
                                 ·
                                 <span i18n="@@wow.event.minimumIlvl">iLvl {{ sheet.summary.minimumIlvl }} minimum</span>
@@ -101,7 +105,13 @@
                 <nb-card>
                     <nb-card-header class="event-sheet__rosterHead">
                         <span i18n="@@wow.event.roster">Signed up</span>
-                        <span>{{ sheet.summary.registeredCount }} / {{ sheet.summary.places }}</span>
+                        <span>
+                            {{
+                                sheet.summary.unlimited
+                                    ? sheet.summary.registeredCount
+                                    : sheet.summary.attendanceLabel()
+                            }}
+                        </span>
                     </nb-card-header>
                     <nb-card-body><wow-event-roster [event]="sheet" /></nb-card-body>
                 </nb-card>

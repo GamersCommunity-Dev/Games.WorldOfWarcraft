@@ -5,6 +5,7 @@ export interface EventParticipantDto {
     className?: string | null;
     specializationName?: string | null;
     playerPublicId: string;
-    role: string;
+    /** Missing when the event is unlimited. */
+    role?: string | null;
     status: string;
 }

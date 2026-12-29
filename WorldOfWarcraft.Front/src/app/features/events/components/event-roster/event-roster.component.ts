@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { WOW_GAME_URL } from "@core/constants/game.constants";
@@ -6,12 +7,12 @@ import { GameEvent } from "@features/events/models/event.model";
 import { WowIconComponent } from "@shared/components/wow-icon/wow-icon.component";
 import { GameTermPipe } from "@shared/pipes/game-term.pipe";
 
-/** Who comes, by role, and who waits for a place. */
+/** Who comes, by role when the event has some, and who waits for a place. */
 @Component({
     standalone: true,
     selector: "wow-event-roster",
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterLink, GameTermPipe, WowIconComponent],
+    imports: [NgTemplateOutlet, RouterLink, GameTermPipe, WowIconComponent],
     templateUrl: "./event-roster.component.html",
     styleUrl: "./event-roster.component.scss",
 })

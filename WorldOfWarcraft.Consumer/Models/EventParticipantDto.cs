@@ -8,6 +8,9 @@ public sealed class EventParticipantDto
     public string? ClassName { get; init; }
     public string? SpecializationName { get; init; }
     public Guid PlayerPublicId { get; init; }
-    public string Role { get; init; } = "";
+
+    /// <summary>Null when the event is unlimited.</summary>
+    public string? Role { get; init; }
+
     public string Status { get; init; } = "";
 }

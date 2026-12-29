@@ -89,7 +89,7 @@ export class EventCalendarComponent {
             color: event.kind.color,
             link: [`${WOW_GAME_URL}/events`, event.publicId],
             tag: event.viewerSignup?.statusLabel(),
-            detail: `${event.guildName ?? event.organizerPseudo ?? ""} · ${event.registeredCount} / ${event.places}`,
+            detail: `${event.guildName ?? event.organizerPseudo ?? ""} · ${event.attendanceLabel()}`,
         };
     }
 }

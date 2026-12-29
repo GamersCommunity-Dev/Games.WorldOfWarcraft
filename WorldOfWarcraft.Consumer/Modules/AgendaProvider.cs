@@ -68,16 +68,17 @@ public sealed class AgendaProvider(WorldOfWarcraftDbContext context) : IGameAgen
         var guild = ev.GuildName is null ? "" : $"{ev.GuildName}, ";
         var (en, fr) = signup.Role switch
         {
-            DirectionCodes.Tank => ("tank", "tank"),
-            DirectionCodes.Heal => ("healer", "soigneur"),
-            _ => ("DPS", "DPS"),
+            DirectionCodes.Tank => (", tank", ", tank"),
+            DirectionCodes.Heal => (", healer", ", soigneur"),
+            DirectionCodes.Dps => (", DPS", ", DPS"),
+            _ => ("", ""),
         };
 
         return new GameOuting
         {
             PublicId = ev.PublicId,
             Title = Text(ev.Title, ev.Title),
-            Details = Text($"{guild}with {signup.CharacterPseudo}, {en}", $"{guild}avec {signup.CharacterPseudo}, {fr}"),
+            Details = Text($"{guild}with {signup.CharacterPseudo}{en}", $"{guild}avec {signup.CharacterPseudo}{fr}"),
             Begin = DateTime.SpecifyKind(ev.Begin, DateTimeKind.Utc),
             End = DateTime.SpecifyKind(ev.End, DateTimeKind.Utc),
             Status = registered ? Text("Signed up", "Inscrit") : Text($"Waiting list, number {rank}", $"Liste d'attente, place {rank}"),

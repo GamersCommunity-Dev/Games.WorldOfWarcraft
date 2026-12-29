@@ -72,6 +72,16 @@ describe("EventSignupComponent", () => {
         expect(submitButton(render(full, [character("main", 610, "dps", true)])).textContent).toContain("waiting list");
     });
 
+    it("asks for no role when the event is unlimited", () => {
+        const element = render(event({ unlimited: true }, { healPlaces: 0, dpsPlaces: 0 }), [
+            character("main", 610, "dps", true),
+        ]);
+        submitButton(element).click();
+
+        expect(element.querySelector("input[type=radio]")).toBeNull();
+        expect(joined).toEqual([{ characterPublicId: "main", role: null }]);
+    });
+
     it("only proposes the characters of the guild for an event reserved to it", () => {
         const element = render(event({ guildOnly: true, guildPublicId: "guild" }), [character("main", 610, "dps")]);
 

@@ -33,6 +33,11 @@ public partial class Event : IKeyTable
     /// </summary>
     public int MinimumIlvl { get; set; }
 
+    /// <summary>
+    /// Anyone may come: no role to pick and no limit of places. The places by role are then 0.
+    /// </summary>
+    public bool Unlimited { get; set; }
+
     public int TankPlaces { get; set; }
 
     public int HealPlaces { get; set; }

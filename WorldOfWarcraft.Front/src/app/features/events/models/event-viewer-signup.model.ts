@@ -7,12 +7,12 @@ export class EventViewerSignup {
     public constructor(
         public characterPublicId: string,
         public characterPseudo: string,
-        public role: string,
+        public role: string | null,
         public status: string,
     ) {}
 
     public static fromDto(dto: EventViewerSignupDto): EventViewerSignup {
-        return new EventViewerSignup(dto.characterPublicId, dto.characterPseudo, dto.role, dto.status);
+        return new EventViewerSignup(dto.characterPublicId, dto.characterPseudo, dto.role ?? null, dto.status);
     }
 
     public isWaiting(): boolean {
@@ -26,6 +26,6 @@ export class EventViewerSignup {
     }
 
     public asLabel(): string {
-        return `${this.characterPseudo}, ${eventRoleLabel(this.role)}`;
+        return this.role ? `${this.characterPseudo}, ${eventRoleLabel(this.role)}` : this.characterPseudo;
     }
 }

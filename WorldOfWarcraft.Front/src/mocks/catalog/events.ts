@@ -26,7 +26,7 @@ function characterOf(pseudo: string): CharacterDto {
     return mockCharacters.find((character) => character.pseudo === pseudo) ?? mockCharacters[0];
 }
 
-function participant(character: CharacterDto, role: string, status = "registered"): EventParticipantDto {
+function participant(character: CharacterDto, role: string | null, status = "registered"): EventParticipantDto {
     return {
         characterPublicId: character.publicId,
         pseudo: character.pseudo,
@@ -50,10 +50,10 @@ function event(opts: {
     guild?: boolean;
     guildOnly?: boolean;
     ilvl: number;
-    /** Tanks, healers, damage dealers. */
-    places: [number, number, number];
+    /** Tanks, healers, damage dealers. None for an event without roles nor limit. */
+    places?: [number, number, number];
     description: string;
-    who: [string, EventRole][];
+    who: [string, EventRole | null][];
 }): MockEvent {
     const begin = new Date();
     begin.setDate(begin.getDate() + opts.inDays);
@@ -70,9 +70,10 @@ function event(opts: {
             end: new Date(begin.getTime() + opts.hours * 3_600_000).toISOString(),
             guildOnly: opts.guildOnly ?? false,
             minimumIlvl: opts.ilvl,
-            tankPlaces: opts.places[0],
-            healPlaces: opts.places[1],
-            dpsPlaces: opts.places[2],
+            unlimited: !opts.places,
+            tankPlaces: opts.places?.[0] ?? 0,
+            healPlaces: opts.places?.[1] ?? 0,
+            dpsPlaces: opts.places?.[2] ?? 0,
         },
         participants: opts.who.map(([pseudo, role]) => participant(characterOf(pseudo), role)),
     };
@@ -142,6 +143,24 @@ let events: MockEvent[] = [
         description: "Old raids for their mounts.",
         who: [["Scaleveil", "dps"]],
     }),
+    event({
+        title: "New Year dance in Stormwind",
+        kind: "other",
+        inDays: 2,
+        hour: 21,
+        hours: 4,
+        organizer: "Relindra",
+        guild: true,
+        ilvl: 0,
+        description: "Meet at the fountain of the Trade District in your best outfit.",
+        who: [
+            ["Relindra", null],
+            ["Nyxara", null],
+            ["Scaleveil", null],
+            ["Nightsong", null],
+            ["Krogash", null],
+        ],
+    }),
 ];
 
 function visible(item: MockEvent): boolean {
@@ -167,6 +186,7 @@ function toSummary(item: MockEvent): EventSummaryDto {
         end: form.end,
         guildOnly: form.guildOnly,
         minimumIlvl: form.minimumIlvl,
+        unlimited: form.unlimited,
         places: form.tankPlaces + form.healPlaces + form.dpsPlaces,
         registeredCount: item.participants.filter((entry) => entry.status === "registered").length,
         tankPlaces: form.tankPlaces,
@@ -205,8 +225,8 @@ function placesOf(item: MockEvent, role: string): number {
     return { tank: item.form.tankPlaces, heal: item.form.healPlaces, dps: item.form.dpsPlaces }[role] ?? 0;
 }
 
-function hasFreePlace(item: MockEvent, role: string): boolean {
-    return registeredAs(item, role) < placesOf(item, role);
+function hasFreePlace(item: MockEvent, role: string | null | undefined): boolean {
+    return item.form.unlimited || (!!role && registeredAs(item, role) < placesOf(item, role));
 }
 
 function registeredAs(item: MockEvent, role: string): number {
@@ -245,6 +265,9 @@ export function saveMockEvent(request: EventSaveRequestDto): EventDto {
     const existing = events.find((item) => item.publicId === request.publicId);
     if (existing) {
         existing.form = request;
+        if (request.unlimited) {
+            existing.participants.forEach((entry) => (entry.role = null));
+        }
         promote(existing);
         return toDto(existing);
     }
@@ -271,7 +294,10 @@ export function joinMockEvent(request: EventJoinRequestDto): EventDto | null {
         return null;
     }
     const status = hasFreePlace(item, request.role) ? "registered" : "waitlist";
-    item.participants = [...item.participants, participant(character, request.role, status)];
+    item.participants = [
+        ...item.participants,
+        participant(character, item.form.unlimited ? null : request.role, status),
+    ];
     return toDto(item);
 }
 

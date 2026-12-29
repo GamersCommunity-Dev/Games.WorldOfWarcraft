@@ -1,6 +1,10 @@
 {
     "wow": {
         "event": {
+            "attendance": {
+                "many": "{$count} signed up",
+                "one": "1 signed up"
+            },
             "audience": {
                 "guild": "Guild members only",
                 "open": "Open to all"
@@ -40,6 +44,7 @@
                 "outsiders": "Players from outside the guild are already signed up.",
                 "places": "An event has between 1 and 40 places in total.",
                 "placesTaken": "More players are already signed up for one of the roles.",
+                "rolesMissing": "Players are already signed up without a role: this event keeps going without roles.",
                 "started": "This event has already started.",
                 "text": "The title or the description contains a word or a link that is not allowed.",
                 "unknown": "This did not work. Try again in a moment."
@@ -56,6 +61,7 @@
                 "audienceAll": "Everyone",
                 "audienceGuild": "Members of the guild",
                 "begin": "Starts at",
+                "byRole": "By role",
                 "cancel": "Cancel",
                 "date": "Date",
                 "description": "Description (optional)",
@@ -68,7 +74,9 @@
                 "places": "Places",
                 "publish": "Publish the event",
                 "save": "Save",
-                "title": "Title"
+                "title": "Title",
+                "unlimited": "No roles, no limit",
+                "unlimitedHint": " As many players as you like: each signs up with a character, without a role. "
             },
             "freePlaces": {
                 "many": "{$count} free places",
@@ -100,6 +108,7 @@
                 "tanks": "Tanks"
             },
             "roster": "Signed up",
+            "rosterEmpty": "Nobody yet. Be the first to sign up.",
             "sheetWall": "Create your player profile to sign up for events and organize your own.",
             "signup": {
                 "character": "Character",
@@ -123,6 +132,7 @@
                 "waitingTitle": "You are on the waiting list"
             },
             "title": "Events",
+            "unlimited": "No limit of places",
             "waitlist": "Waiting list"
         }
     }

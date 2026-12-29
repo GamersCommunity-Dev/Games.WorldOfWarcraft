@@ -9,6 +9,10 @@ public class EventSummaryDto
     public DateTime End { get; init; }
     public bool GuildOnly { get; init; }
     public int MinimumIlvl { get; init; }
+
+    /// <summary>No role to pick and no limit of places: every count of places is 0.</summary>
+    public bool Unlimited { get; init; }
+
     public int Places { get; init; }
     public int RegisteredCount { get; init; }
 
