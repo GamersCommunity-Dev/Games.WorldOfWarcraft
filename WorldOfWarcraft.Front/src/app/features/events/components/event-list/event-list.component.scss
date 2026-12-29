@@ -4,16 +4,19 @@
 
 .event-list {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+/* As tall as gc-entity-row, so the cards of the home page line up. */
 .event-list__row {
     display: grid;
-    gap: 0.15rem;
-    padding: 0.7rem 0.9rem;
+    align-content: space-between;
+    box-sizing: border-box;
+    height: 7.25rem;
+    padding: 0.55rem 0.9rem;
     border-left: 4px solid transparent;
     border-radius: 0.5rem;
     background: var(--gc-surface-2, #162033);
@@ -31,8 +34,12 @@
     outline-offset: 2px;
 }
 
-.event-list__title {
-    overflow-wrap: anywhere;
+.event-list__title,
+.event-list__when,
+.event-list__signup {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .event-list__when {
@@ -47,6 +54,22 @@
 .event-list__signup {
     color: #7ff5cb;
     font-size: 0.85rem;
+}
+
+.event-list__roles {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.event-list__role {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 6%);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
 }
 
 .event-list__empty {

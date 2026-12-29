@@ -32,7 +32,10 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
 
         var visitor = await GetAsync(ev);
         Assert.False(visitor.GetProperty("canManage").GetBoolean());
-        Assert.Equal(1, visitor.GetProperty("summary").GetProperty("registeredCount").GetInt32());
+        var summary = visitor.GetProperty("summary");
+        Assert.Equal(1, summary.GetProperty("registeredCount").GetInt32());
+        Assert.Equal((1, 1), (summary.GetProperty("dpsCount").GetInt32(), summary.GetProperty("dpsPlaces").GetInt32()));
+        Assert.Equal((0, 0), (summary.GetProperty("tankCount").GetInt32(), summary.GetProperty("healCount").GetInt32()));
         Assert.Equal([ev], Ids(await Consumer.SendAsync("Events", "ListMine", caller: players[1].Caller)));
         Assert.Equal(("Inscrit", true), await AgendaAsync(players[0].Caller));
         Assert.Equal(("Liste d'attente, place 1", false), await AgendaAsync(players[1].Caller));

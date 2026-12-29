@@ -169,6 +169,12 @@ function toSummary(item: MockEvent): EventSummaryDto {
         minimumIlvl: form.minimumIlvl,
         places: form.tankPlaces + form.healPlaces + form.dpsPlaces,
         registeredCount: item.participants.filter((entry) => entry.status === "registered").length,
+        tankPlaces: form.tankPlaces,
+        tankCount: registeredAs(item, "tank"),
+        healPlaces: form.healPlaces,
+        healCount: registeredAs(item, "heal"),
+        dpsPlaces: form.dpsPlaces,
+        dpsCount: registeredAs(item, "dps"),
         guildPublicId: item.guild ? guild.publicId : undefined,
         guildName: item.guild ? guild.entitled : undefined,
         organizerPseudo: item.organizer.pseudo,
@@ -200,8 +206,11 @@ function placesOf(item: MockEvent, role: string): number {
 }
 
 function hasFreePlace(item: MockEvent, role: string): boolean {
-    const taken = item.participants.filter((entry) => entry.role === role && entry.status === "registered");
-    return taken.length < placesOf(item, role);
+    return registeredAs(item, role) < placesOf(item, role);
+}
+
+function registeredAs(item: MockEvent, role: string): number {
+    return item.participants.filter((entry) => entry.role === role && entry.status === "registered").length;
 }
 
 /** Gives the free places to the first players waiting, as the microservice does. */
