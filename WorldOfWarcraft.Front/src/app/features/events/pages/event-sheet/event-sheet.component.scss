@@ -26,6 +26,13 @@
     flex: 1 1 18rem;
 }
 
+.event-sheet__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
 .event-sheet__kind {
     display: flex;
     align-items: center;

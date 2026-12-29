@@ -6,6 +6,7 @@ import { guildOrientationLabel } from "@features/guilds/models/guild-orientation
 import { GuildSheet } from "@features/guilds/models/guild-sheet.model";
 import { GuildCrestComponent } from "@shared/components/guild-crest/guild-crest.component";
 import { GameTermPipe } from "@shared/pipes/game-term.pipe";
+import { ShareButtonComponent } from "@gamerscommunity-dev/gc-ui";
 import { NbButtonModule, NbIconModule } from "@nebular/theme";
 import { firstValueFrom } from "rxjs";
 
@@ -13,7 +14,7 @@ import { firstValueFrom } from "rxjs";
 @Component({
     standalone: true,
     selector: "wow-guild-hero",
-    imports: [DatePipe, GameTermPipe, GuildCrestComponent, NbButtonModule, NbIconModule],
+    imports: [DatePipe, GameTermPipe, GuildCrestComponent, NbButtonModule, NbIconModule, ShareButtonComponent],
     templateUrl: "./guild-hero.component.html",
     styleUrl: "./guild-hero.component.scss",
 })
@@ -32,6 +33,8 @@ export class GuildHeroComponent {
     public readonly currentGame = computed(() => this.games.value().find((game) => game.url === WOW_GAME_URL));
 
     protected readonly orientationLabel = computed(() => guildOrientationLabel(this.guild().orientationName));
+
+    protected readonly sharePath = computed(() => `${WOW_GAME_URL}/guilds/${this.guild().publicId}`);
 
     protected readonly gameNameFallback = $localize`:@@wow.game.name:World of Warcraft`;
 

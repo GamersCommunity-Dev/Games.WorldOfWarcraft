@@ -80,13 +80,31 @@ for (const locale of ["en-US", "fr-FR"]) {
     }
 }
 
+test("A sheet shares its card, its link and its image", async (t) => {
+    const page = await open(t, "en-US/world-of-warcraft/search?type=guilds");
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    await page.getByRole("link", { name: /^Wilder Covenant/ }).first().click();
+    await page.locator("wow-guild-hero").waitFor();
+    const path = new URL(page.url()).pathname.replace("/en-US", "");
+    await page.locator("wow-guild-hero").getByRole("button", { name: "Share", exact: true }).click();
+
+    const panel = page.locator("gc-share-button [popover]:popover-open");
+    await panel.locator("gc-link-card").waitFor();
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/wow-guild-hero.png` });
+    await panel.getByRole("button", { name: "Copy the link" }).click();
+    await panel.getByRole("button", { name: "Link copied" }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `${origin}${path}`);
+
+    await panel.getByRole("button", { name: "Copy the image" }).click();
+    await panel.getByRole("button", { name: "Image copied" }).waitFor();
+    const types = await page.evaluate(async () => (await navigator.clipboard.read())[0].types);
+    assert.deepEqual(types, ["image/png"]);
+});
+
 test("The remote exposes its routes and shares Angular as a singleton", async () => {
     const entry = JSON.parse(await readFile(join(ROOT, "en-US/remoteEntry.json"), "utf8"));
 
-    assert.deepEqual(
-        entry.exposes.map((e) => e.key),
-        ["./Routes"],
-    );
+    assert.deepEqual(entry.exposes.map((e) => e.key).sort(), ["./LinkCards", "./Routes"]);
     for (const name of [
         "@angular/core",
         "@angular/common",

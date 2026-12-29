@@ -5,6 +5,8 @@ export default withNativeFederation({
 
     exposes: {
         "./Routes": "./src/app/world-of-warcraft.routes.ts",
+        // The pages of the game, as the shell shows them when a chat links to them.
+        "./LinkCards": "./src/app/link-cards.ts",
     },
 
     shared: {
