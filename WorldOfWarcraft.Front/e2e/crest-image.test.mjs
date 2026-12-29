@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import crestImage from "../crest-image/crest-image.mjs";
 import png from "../crest-image/png.mjs";
+import { prepare } from "../crest-image/prepare.mjs";
 
 let parts;
 
@@ -37,6 +38,7 @@ test("an unknown part or a malformed name has no image", () => {
         "horde-99-ff0000-02-00ff00-0000ff.svg",
         "alliance-195-ff0000-02-00ff00-0000ff.svg",
         "horde-195-red-02-00ff00-0000ff.svg",
+        "horde-99-ff0000-02-00ff00-0000ff.png",
         "..-195-ff0000-02-00ff00-0000ff.svg",
         "",
     ]) {
@@ -53,16 +55,18 @@ test("the PNG stacks the tinted artwork", async () => {
         await writeFile(join(folder, `${file}.png`), art);
     }
 
+    prepare(folder);
+
     const { type, body } = crestImage.draw(folder, "horde-195-ff0000-02-00ff00-0000ff.png");
     const { width, height, data } = png.decode(body);
     const at = (x, y) => [...data.subarray((y * width + x) * 4, (y * width + x) * 4 + 4)];
     await rm(folder, { recursive: true });
 
     assert.equal(type, "image/png");
-    assert.deepEqual([width, height], [250, 250]);
+    assert.deepEqual([width, height], [160, 160]);
     assert.deepEqual(at(0, 0), [0, 0, 0, 0]);
-    assert.deepEqual(at(20, 100), [128, 128, 128, 255]);
-    assert.deepEqual(at(100, 240), [0, 0, 192, 255]);
-    assert.deepEqual(at(52, 100), [0, 255, 0, 255]);
-    assert.deepEqual(at(100, 100), [224, 0, 0, 255]);
+    assert.deepEqual(at(13, 64), [128, 128, 128, 255]);
+    assert.deepEqual(at(64, 154), [0, 0, 192, 255]);
+    assert.deepEqual(at(33, 64), [0, 255, 0, 255]);
+    assert.deepEqual(at(64, 64), [224, 0, 0, 255]);
 });

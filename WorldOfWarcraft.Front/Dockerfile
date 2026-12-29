@@ -17,6 +17,7 @@ RUN --mount=type=secret,id=github_token,env=NODE_AUTH_TOKEN \
 # Blizzard artwork stays out of git (see .gitignore): download it here so the image serves
 # public/wow-icons and public/wow-crests. Its own layer, so a rebuild reuses it while the scripts are unchanged.
 COPY scripts ./scripts
+COPY crest-image ./crest-image
 RUN npm run icons && npm run crests
 
 COPY . .
