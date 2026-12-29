@@ -82,6 +82,7 @@ public sealed partial class ModuleBoundaryTests
         ["Modules/EventViews.cs"] = Events,
         ["Modules/EventWrites.cs"] = Events,
         ["Services/Data/HomeFeedService.cs"] = Home,
+        ["Modules/LinkCardProvider.cs"] = Home,
         ["Services/Infra/GameStatsProvider.cs"] = Home,
     };
 

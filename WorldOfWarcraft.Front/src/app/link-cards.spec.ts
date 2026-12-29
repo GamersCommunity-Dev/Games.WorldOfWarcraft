@@ -30,6 +30,29 @@ describe("linkCards", () => {
         expect(linkCards.match(`/guilds/${ID}/other`)).toBeNull();
     });
 
+    it("shows the card of a player as the server describes it", async () => {
+        const card = load(`/players/${ID}`);
+        const request = http.expectOne(`${API}/LinkCards/actions/Get`);
+        expect(request.request.body).toEqual({ path: `/players/${ID}` });
+        request.flush({
+            kind: { en: "Player sheet", fr: "Fiche joueur" },
+            title: "Bari",
+            suffix: "#0042",
+            accent: "#c41e3a",
+            line: { en: "Arthas · Death Knight", fr: "Arthas · Chevalier" },
+            facts: [{ en: "iLvl 600" }],
+        });
+
+        expect(await card).toEqual({
+            title: "Bari",
+            suffix: "#0042",
+            accent: "#c41e3a",
+            visual: { kind: "image", url: "", shape: "circle" },
+            line: "Arthas · Death Knight",
+            facts: ["iLvl 600"],
+        });
+    });
+
     it("sums up a guild with its crest and the style of its presentation", async () => {
         const card = load(`/guilds/${ID}`);
         http.expectOne(`${API}/Guilds/${ID}`).flush({

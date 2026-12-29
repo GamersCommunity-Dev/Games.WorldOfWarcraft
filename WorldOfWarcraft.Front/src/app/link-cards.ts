@@ -3,11 +3,10 @@
 import { formatDate } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { inject, LOCALE_ID } from "@angular/core";
-import { CharactersService } from "@features/characters/services/characters.service";
 import { EventsService } from "@features/events/services/events.service";
 import { guildOrientationLabel } from "@features/guilds/models/guild-orientation";
 import { GuildsService } from "@features/guilds/services/guilds.service";
-import { PlayersService } from "@features/players/services/players.service";
+import { PageCardsService } from "@features/link-cards/services/page-cards.service";
 import { GC_ENVIRONMENT } from "@gamerscommunity-dev/gc-sdk";
 import { GameLinkCardMatch, GameLinkCards, richHtmlToParts } from "@gamerscommunity-dev/gc-ui";
 import { guildCrestLayers } from "@shared/components/guild-crest/guild-crest-layers";
@@ -31,8 +30,7 @@ export const linkCards: GameLinkCards = {
             provide: GC_ENVIRONMENT,
             useValue: { apiUrl: environment.apiUrl, assetsBaseUrl: environment.assetsBaseUrl },
         },
-        PlayersService,
-        CharactersService,
+        PageCardsService,
         GuildsService,
         EventsService,
     ],
@@ -51,25 +49,11 @@ export const linkCards: GameLinkCards = {
     },
 };
 
+/** Described by the server, which gives the same card to Discord. */
 async function playerCard(publicId: string): CardContent {
-    // The characters only decorate the card.
-    const characters = firstValueFrom(inject(CharactersService).listByPlayer(publicId)).catch(() => []);
-    const sheet = await firstValueFrom(inject(PlayersService).getByPublicId(publicId));
-    const main = (await characters).find((character) => character.main);
-
-    return {
-        title: sheet.nickname,
-        suffix: sheet.discriminator ? `#${sheet.discriminator}` : undefined,
-        accent: main?.color,
-        visual: { kind: "image", url: sheet.avatarUrl, shape: "circle" },
-        line: main
-            ? [main.pseudo, gameTerm(main.className), gameTerm(main.serverName)].filter(Boolean).join(" · ")
-            : undefined,
-        facts: [
-            ...(main ? [$localize`:@@wow.card.ilvl:iLvl ${main.ilvl}:ilvl:`] : []),
-            ...(sheet.guild ? [sheet.guild.entitled] : []),
-        ],
-    };
+    const locale = inject(LOCALE_ID);
+    const card = await firstValueFrom(inject(PageCardsService).getByPath(`/players/${publicId}`));
+    return card.toLinkCard(locale);
 }
 
 async function guildCard(publicId: string): CardContent {
