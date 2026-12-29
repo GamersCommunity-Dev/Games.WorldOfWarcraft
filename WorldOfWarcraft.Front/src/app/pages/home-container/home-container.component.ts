@@ -10,7 +10,7 @@ import { HomeLatestCharactersComponent } from "@features/home/components/home-la
 import { HomeLatestGuildsComponent } from "@features/home/components/home-latest-guilds/home-latest-guilds.component";
 import { LfgChatComponent } from "@features/lfg/components/lfg-chat/lfg-chat.component";
 import { HomeFeedStore } from "@features/home/stores/home-feed.store";
-import { NbButtonModule, NbCardModule, NbIconModule } from "@nebular/theme";
+import { NbButtonModule, NbCardModule, NbIconModule, NbTooltipModule } from "@nebular/theme";
 import { ResourceUtils } from "@shared/utils/resource.utils";
 import { firstValueFrom } from "rxjs";
 
@@ -25,6 +25,7 @@ const EVENTS_DAYS = 30;
         NbButtonModule,
         NbCardModule,
         NbIconModule,
+        NbTooltipModule,
         LfgChatComponent,
         EventListComponent,
         HomeLatestCharactersComponent,
