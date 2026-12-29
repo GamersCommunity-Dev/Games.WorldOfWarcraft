@@ -2,6 +2,7 @@ using GamersCommunity.Core.AccountData;
 using GamersCommunity.Core.Agenda;
 using GamersCommunity.Core.Games;
 using GamersCommunity.Core.Hosting;
+using GamersCommunity.Core.LinkCards;
 using GamersCommunity.Core.Logging;
 using GamersCommunity.Core.Moderation;
 using GamersCommunity.Core.Outbox;
@@ -59,6 +60,7 @@ public class Program
                 services.AddScoped<HealthService>();
                 services.AddGameStats<GameStatsProvider>();
                 services.AddGameAgenda<AgendaProvider>();
+                services.AddGameLinkCards<LinkCardProvider>();
                 services.AddAccountData<AccountDataProvider>();
                 services.AddHostedService<PlatformEventsSubscriber>();
                 services.AddGameRegistration(context.Configuration);
