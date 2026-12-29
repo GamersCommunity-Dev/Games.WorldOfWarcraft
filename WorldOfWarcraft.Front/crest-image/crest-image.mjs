@@ -10,6 +10,8 @@ import png from "./png.mjs";
 
 const NAME = /^(alliance|horde)-(\d{2,3})-([0-9a-f]{6})-(\d{2})-([0-9a-f]{6})-([0-9a-f]{6})\.(svg|png)$/;
 const SIZE = 250;
+/** Side of the PNG: chat apps show it small. */
+const PNG_SIZE = 160;
 
 function image(parts, file, box, filter) {
     const data = fs.readFileSync(`${parts}/${file}.png`).toString("base64");
@@ -76,39 +78,67 @@ function drawSvg(parts, crest) {
     );
 }
 
-/** The same drawing, pixel by pixel. */
+/** A length of the drawing, on the PNG. */
+function lengthOf(length) {
+    return (length * PNG_SIZE) / SIZE;
+}
+
+/** Where a layer sits on the PNG, whole pixels only and cut to the canvas. */
+function boxOf(layer) {
+    const at = (position) => Math.min(PNG_SIZE, Math.round(lengthOf(position)));
+    const x = at(layer.x);
+    const y = at(layer.y);
+    return { x: x, y: y, width: at(layer.x + layer.width) - x, height: at(layer.y + layer.height) - y };
+}
+
+/**
+ * The same drawing, pixel by pixel. nginx runs this slowly, and a chat app gives up after a few seconds: the artwork was
+ * decoded and resized beforehand (prepare.mjs), so only the colours are left to do here.
+ */
 function drawPng(parts, crest) {
-    const canvas = Buffer.alloc(SIZE * SIZE * 4);
-    layers(crest).forEach((layer) => paint(canvas, layer, png.decode(fs.readFileSync(`${parts}/${layer.file}.png`))));
-    return png.encode(SIZE, canvas);
+    const canvas = new Uint8Array(PNG_SIZE * PNG_SIZE * 4);
+    layers(crest).forEach((layer) => paint(canvas, layer, fs.readFileSync(`${parts}/pixels/${layer.file}.rgba`)));
+    return png.encode(PNG_SIZE, canvas);
 }
 
 function paint(canvas, layer, art) {
+    const box = boxOf(layer);
     const colour = parseInt(layer.colour || "ffffff", 16);
-    const lift = (layer.brightness || 1) / 255;
-    const lifts = [(colour >> 16) * lift, ((colour >> 8) & 255) * lift, (colour & 255) * lift];
-    const grey = art.channels < 3;
-    const opaque = art.channels % 2 === 1;
-    const width = Math.min(layer.width, SIZE - layer.x);
-    const height = Math.min(layer.height, SIZE - layer.y);
+    const lift = layer.brightness || 1;
+    const red = shades(colour >> 16, lift);
+    const green = shades((colour >> 8) & 255, lift);
+    const blue = shades(colour & 255, lift);
 
-    for (let y = 0; y < height; y++) {
-        const row = Math.floor((y * art.height) / layer.height) * art.width;
-        for (let x = 0; x < width; x++) {
-            const from = (row + Math.floor((x * art.width) / layer.width)) * art.channels;
-            const alpha = opaque ? 1 : art.data[from + art.channels - 1] / 255;
+    let from = 0;
+    for (let y = 0; y < box.height; y++) {
+        let to = ((box.y + y) * PNG_SIZE + box.x) * 4;
+        for (let x = 0; x < box.width; x++, from += 4, to += 4) {
+            const alpha = art[from + 3];
             if (alpha === 0) continue;
 
-            const to = ((layer.y + y) * SIZE + layer.x + x) * 4;
-            const under = (canvas[to + 3] / 255) * (1 - alpha);
-            const total = alpha + under;
-            for (let c = 0; c < 3; c++) {
-                const ink = Math.min(255, art.data[from + (grey ? 0 : c)] * lifts[c]);
-                canvas[to + c] = Math.round((ink * alpha + canvas[to + c] * under) / total);
+            const below = canvas[to + 3];
+            if (alpha === 255 || below === 0) {
+                canvas[to] = red[art[from]];
+                canvas[to + 1] = green[art[from + 1]];
+                canvas[to + 2] = blue[art[from + 2]];
+                canvas[to + 3] = alpha;
+                continue;
             }
-            canvas[to + 3] = Math.round(total * 255);
+            const under = (below * (255 - alpha)) / 255;
+            const total = alpha + under;
+            canvas[to] = (red[art[from]] * alpha + canvas[to] * under) / total + 0.5;
+            canvas[to + 1] = (green[art[from + 1]] * alpha + canvas[to + 1] * under) / total + 0.5;
+            canvas[to + 2] = (blue[art[from + 2]] * alpha + canvas[to + 2] * under) / total + 0.5;
+            canvas[to + 3] = total + 0.5;
         }
     }
+}
+
+/** What each of the 256 values of the artwork becomes once coloured. */
+function shades(ink, lift) {
+    const table = new Uint8Array(256);
+    for (let value = 0; value < 256; value++) table[value] = Math.min(255, (value * ink * lift) / 255 + 0.5);
+    return table;
 }
 
 /** Image of the crest named like the address, or null when there is no such crest. `parts` is the wow-crests folder. */
@@ -126,15 +156,20 @@ function draw(parts, name) {
     }
 }
 
-/** nginx handler (js_content). */
+/** nginx handler (js_content). The PNGs already drawn are kept in memory (js_shared_dict_zone). */
 function serve(request) {
-    const drawn = draw(request.variables.crest_parts, request.uri.split("/").pop());
+    const name = request.uri.split("/").pop();
+    const known = name.endsWith(".png") && ngx.shared.crests.get(name);
+    const drawn = known
+        ? { type: "image/png", body: Buffer.from(known, "base64") }
+        : draw(request.variables.crest_parts, name);
     if (drawn === null) {
         request.return(404);
         return;
     }
+    if (drawn.type === "image/png" && !known) ngx.shared.crests.set(name, drawn.body.toString("base64"));
     request.headersOut["Content-Type"] = drawn.type;
     request.return(200, drawn.body);
 }
 
-export default { draw, serve };
+export default { boxOf, draw, layers, lengthOf, serve };

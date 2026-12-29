@@ -10,6 +10,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { prepare } from "../crest-image/prepare.mjs";
 
 const CDN = "https://render.worldofwarcraft.com/eu/guild/tabards";
 const OUTPUT = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "wow-crests");
@@ -71,3 +72,4 @@ if (failures.length > 0) {
 }
 
 await writeFile(join(OUTPUT, "parts.json"), JSON.stringify({ emblems: art.emblems, borders: art.borders }));
+prepare(OUTPUT);

@@ -80,7 +80,7 @@ function encode(size, pixels) {
 
     const stride = size * 4;
     const raw = Buffer.alloc((stride + 1) * size);
-    for (let y = 0; y < size; y++) pixels.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride);
+    for (let y = 0; y < size; y++) raw.set(pixels.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
 
     return Buffer.concat([
         SIGNATURE,
