@@ -20,6 +20,7 @@
     { "name": "GuildApplications", "private": ["Create", "ListMine", "Withdraw", "List", "Review"] },
     { "name": "GamePosts", "public": ["ListGuildWall"], "private": ["Create", "ListPending", "Update", "Moderate", "Delete"] },
     { "name": "Events", "public": ["Get", "Search"], "private": ["ListMine", "Create", "Update", "Delete", "Report"] },
+    { "name": "Agenda", "private": ["ListMine"] },
     { "name": "EventParticipants", "private": ["Join", "Leave"] },
     { "name": "Characters", "public": ["Get", "List", "Options", "Search"], "private": ["Create", "Update", "Delete"] },
     { "name": "PlayerPictures", "public": ["List"], "private": ["Create", "Update", "Delete"] },

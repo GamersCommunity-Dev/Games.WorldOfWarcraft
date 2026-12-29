@@ -34,6 +34,10 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
         Assert.False(visitor.GetProperty("canManage").GetBoolean());
         Assert.Equal(1, visitor.GetProperty("summary").GetProperty("registeredCount").GetInt32());
         Assert.Equal([ev], Ids(await Consumer.SendAsync("Events", "ListMine", caller: players[1].Caller)));
+        Assert.Equal(("Inscrit", true), await AgendaAsync(players[0].Caller));
+        Assert.Equal(("Liste d'attente, place 1", false), await AgendaAsync(players[1].Caller));
+        Assert.Equal(("Liste d'attente, place 2", false), await AgendaAsync(players[2].Caller));
+        Assert.Empty((await Consumer.SendAsync("Agenda", "ListMine", caller: Guid.NewGuid())).GetProperty("outings").EnumerateArray());
         Assert.Equal("EVENT_ALREADY_JOINED", await CodeAsync(() => SignUpAsync(ev, players[1].Character, players[1].Caller)));
 
         await Consumer.SendAsync("EventParticipants", "Leave", new { eventPublicId = ev }, players[0].Caller);
@@ -195,6 +199,17 @@ public class EventLifecycleTests(ConsumerFixture consumer) : ConsumerScenario(co
 
     private Task<JsonElement> SignUpAsync(Guid ev, Guid character, Guid caller, string role = "dps") =>
         Consumer.SendAsync("EventParticipants", "Join", new { eventPublicId = ev, characterPublicId = character, role }, caller);
+
+    /// <summary>
+    /// What the profile page says about the only outing of the player.
+    /// </summary>
+    private async Task<(string? Status, bool Confirmed)> AgendaAsync(Guid caller)
+    {
+        var agenda = await Consumer.SendAsync("Agenda", "ListMine", caller: caller);
+        var outing = Assert.Single(agenda.GetProperty("outings").EnumerateArray());
+        Assert.Equal("Tuesday raid", outing.GetProperty("title").GetProperty("fr").GetString());
+        return (outing.GetProperty("status").GetProperty("fr").GetString(), outing.GetProperty("confirmed").GetBoolean());
+    }
 
     /// <summary>
     /// Moves an event back in time, which no player can do.

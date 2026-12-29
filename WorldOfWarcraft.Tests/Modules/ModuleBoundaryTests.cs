@@ -77,6 +77,7 @@ public sealed partial class ModuleBoundaryTests
         ["Modules/GuildAds.cs"] = Ads,
         ["Services/Data/EventsService.cs"] = Events,
         ["Services/Data/EventParticipantsService.cs"] = Events,
+        ["Modules/AgendaProvider.cs"] = Events,
         ["Modules/EventDepartures.cs"] = Events,
         ["Modules/EventViews.cs"] = Events,
         ["Modules/EventWrites.cs"] = Events,
